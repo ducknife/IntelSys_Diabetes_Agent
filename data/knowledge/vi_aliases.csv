@@ -1,0 +1,102 @@
+id,label,name_vi,name_en,aliases_vi,source,verified
+type2_diabetes,Disease,Đái tháo đường típ 2,Type 2 diabetes mellitus,tiểu đường típ 2|tiểu đường type 2|đái tháo đường type 2|tiểu đường|bệnh tiểu đường|đái đường|ĐTĐ típ 2,curated_claude_2026-11-05,false
+prediabetes,Disease,Tiền đái tháo đường,Prediabetes,tiền tiểu đường|tiền ĐTĐ|rối loạn dung nạp glucose|rối loạn đường huyết lúc đói,curated_claude_2026-11-05,false
+hypertension,Disease,Tăng huyết áp,Hypertension,cao huyết áp|huyết áp cao|THA|tăng HA,curated_claude_2026-11-05,false
+uncontrolled_hypertension,Disease,Tăng huyết áp chưa kiểm soát,Inadequately managed hypertension,huyết áp cao chưa kiểm soát|huyết áp không ổn định|huyết áp chưa ổn,curated_claude_2026-11-05,false
+coronary_artery_disease,Disease,Bệnh mạch vành,Coronary artery disease,bệnh động mạch vành|thiếu máu cơ tim|suy vành|bệnh tim mạch vành,curated_claude_2026-11-05,false
+osteoarthritis,Disease,Thoái hóa khớp,Osteoarthritis,thoái hóa khớp|thoái hoá khớp|đau khớp do thoái hóa|thoái hóa khớp gối,curated_claude_2026-11-05,false
+proliferative_diabetic_retinopathy,Complication,Bệnh võng mạc đái tháo đường tăng sinh,Proliferative diabetic retinopathy,võng mạc tăng sinh|bệnh võng mạc tăng sinh|biến chứng mắt tăng sinh|biến chứng võng mạc nặng,curated_claude_2026-11-05,false
+severe_nonproliferative_diabetic_retinopathy,Complication,Bệnh võng mạc đái tháo đường không tăng sinh nặng,Severe nonproliferative diabetic retinopathy,võng mạc không tăng sinh nặng|biến chứng mắt mức nặng,curated_claude_2026-11-05,false
+diabetic_peripheral_neuropathy,Complication,Biến chứng thần kinh ngoại biên do đái tháo đường,Diabetic peripheral neuropathy,biến chứng thần kinh ngoại biên|tê bì chân tay do tiểu đường|viêm đa dây thần kinh do tiểu đường|bệnh thần kinh ngoại biên|tê chân|mất cảm giác bàn chân,curated_claude_2026-11-05,false
+diabetic_autonomic_neuropathy,Complication,Biến chứng thần kinh tự chủ do đái tháo đường,Diabetic autonomic neuropathy,biến chứng thần kinh tự chủ|bệnh thần kinh tự động|rối loạn thần kinh thực vật do tiểu đường,curated_claude_2026-11-05,false
+diabetic_foot_ulcer,Complication,Loét bàn chân đái tháo đường / vết thương hở ở chân,Diabetic foot ulcer / open foot sore,loét bàn chân|loét chân tiểu đường|vết loét ở chân|vết thương ở chân lâu lành|bàn chân đái tháo đường|vết thương hở ở chân,curated_claude_2026-11-05,false
+charcot_foot,Complication,Bàn chân Charcot,Charcot foot,bàn chân Charcot|khớp Charcot|biến dạng bàn chân Charcot,curated_claude_2026-11-05,false
+diabetic_kidney_disease,Complication,Bệnh thận do đái tháo đường,Diabetic kidney disease,biến chứng thận|bệnh thận do tiểu đường|suy thận do tiểu đường|bệnh thận đái tháo đường|đạm niệu,curated_claude_2026-11-05,false
+insulin,Drug,Insulin,Insulin,insulin|tiêm insulin|chích insulin|thuốc tiêm tiểu đường,curated_claude_2026-11-05,false
+insulin_secretagogue,Drug,"Thuốc kích thích tiết insulin (sulfonylurea, glinide)","Insulin secretagogues (sulfonylureas, meglitinides)",sulfonylurea|gliclazid|glimepirid|glibenclamid|glipizid|repaglinid|thuốc kích thích tụy tiết insulin|Diamicron|Amaryl,curated_claude_2026-11-05,false
+ex_brisk_walking,Exercise,Đi bộ (nhanh),"Walking, brisk",đi bộ|đi bộ nhanh|đi bộ thể dục|tản bộ nhanh,curated_claude_2026-11-05,false
+ex_post_meal_walking,Exercise,Đi bộ sau ăn 10–15 phút,Post-meal walking 10-15 min,đi bộ sau ăn|đi dạo sau bữa ăn,curated_claude_2026-11-05,false
+ex_moderate_aerobic,Exercise,Vận động aerobic cường độ vừa,Moderate-intensity aerobic activity,tập aerobic|vận động vừa sức|thể dục nhịp điệu|đạp xe nhẹ|cardio nhẹ,curated_claude_2026-11-05,false
+ex_vigorous_aerobic,Exercise,Vận động aerobic cường độ cao,Vigorous-intensity aerobic activity,vận động mạnh|tập cường độ cao|chạy bộ nhanh|HIIT|cardio cường độ cao,curated_claude_2026-11-05,false
+ex_weightbearing_running_jumping,Exercise,"Chạy, nhảy (chịu lực lên bàn chân)",Weight-bearing running / jumping,chạy bộ|chạy|nhảy dây|nhảy|chạy marathon,curated_claude_2026-11-05,false
+ex_resistance_training,Exercise,"Tập kháng lực (dây thun, tạ nhẹ)",Resistance training,tập kháng lực|tập sức bền cơ|kéo dây thun|tập tạ nhẹ|tập cơ,curated_claude_2026-11-05,false
+ex_heavy_resistance,Exercise,Tập kháng lực/tạ nặng,Vigorous-intensity resistance exercise / heavy weightlifting,cử tạ|nâng tạ nặng|tập gym nặng|tập tạ nặng|powerlifting,curated_claude_2026-11-05,false
+ex_combat_sports,Exercise,Thể thao đối kháng mạnh,Vigorous contact / combat sports,võ thuật đối kháng|đấm bốc|quyền anh|thể thao đối kháng,curated_claude_2026-11-05,false
+ex_non_weightbearing,Exercise,"Vận động không chịu lực (đạp xe tại chỗ, bơi, tập tay)",Non-weight-bearing activity,đạp xe tại chỗ|tập tay|vận động không chịu lực|tập ngồi,curated_claude_2026-11-05,false
+ex_water_exercise,Exercise,"Thể dục dưới nước (bơi, đi bộ trong nước)","Water exercise (swimming, water walking)",bơi|bơi lội|đi bộ dưới nước|thể dục dưới nước,curated_claude_2026-11-05,false
+ex_flexibility_balance,Exercise,"Tập dẻo dai và thăng bằng (yoga, thái cực quyền)","Flexibility and balance training (yoga, tai chi)",yoga|thái cực quyền|dưỡng sinh|tập thăng bằng|giãn cơ,curated_claude_2026-11-05,false
+ex_break_sitting,Exercise,Đứng dậy đi lại ngắt quãng khi ngồi lâu,Breaking up prolonged sitting,đứng dậy đi lại|giải lao khi ngồi lâu|tránh ngồi lâu,curated_claude_2026-11-05,false
+fg_nonstarchy_vegetables,Food,Rau xanh (rau không tinh bột),Nonstarchy vegetables,rau|rau xanh|rau lá|rau củ ít tinh bột,curated_claude_2026-11-05,false
+fg_whole_fruits,Food,Trái cây nguyên miếng,Whole fruits,trái cây|hoa quả|quả tươi|trái cây nguyên miếng,curated_claude_2026-11-05,false
+fg_legumes,Food,Các loại đậu đỗ,Legumes,đậu|đậu đỗ|đỗ|đậu xanh|đậu đen|đậu đỏ|đậu nành,curated_claude_2026-11-05,false
+fg_lean_protein,Food,"Đạm nạc (thịt nạc, cá)",Lean proteins,thịt nạc|đạm nạc,curated_claude_2026-11-05,false
+fg_whole_grains,Food,Ngũ cốc nguyên hạt,Whole grains,ngũ cốc nguyên hạt|ngũ cốc nguyên cám|yến mạch,curated_claude_2026-11-05,false
+food_brown_rice,Food,Gạo lứt / gạo lật,Brown rice,gạo lứt|gạo lật|cơm gạo lứt,curated_claude_2026-11-05,false
+food_white_rice,Food,Gạo trắng (gạo tẻ xát kỹ),White rice,gạo trắng|cơm trắng|gạo tẻ|cơm,curated_claude_2026-11-05,false
+food_wholemeal_bread,Food,Bánh mì đen / bánh mì nguyên cám,Wholemeal bread,bánh mì đen|bánh mỳ đen|bánh mì nguyên cám,curated_claude_2026-11-05,false
+fg_nuts_seeds,Food,"Các loại hạt (lạc, vừng, hạt điều...)",Nuts and seeds,các loại hạt|lạc|đậu phộng|vừng|mè|hạt điều|óc chó,curated_claude_2026-11-05,false
+fg_low_fat_dairy,Food,Sữa ít béo hoặc sữa thực vật,Low-fat dairy or nondairy alternatives,sữa ít béo|sữa tách béo|sữa đậu nành không đường|sữa chua không đường,curated_claude_2026-11-05,false
+fg_fatty_fish,Food,"Cá béo (cá thu, cá hồi...)",Fatty fish,cá béo|cá hồi|cá thu|cá trích|cá ngừ,curated_claude_2026-11-05,false
+fg_fish_seafood,Food,Cá và thủy hải sản,Fish and seafood,cá|hải sản|thủy sản|tôm|cua,curated_claude_2026-11-05,false
+food_tofu,Food,Đậu phụ,Tofu,đậu phụ|đậu hũ|đậu khuôn,curated_claude_2026-11-05,false
+fg_vegetable_oils,Food,"Dầu thực vật (dầu đậu nành, hướng dương, ô liu)",Vegetable oils,dầu ăn thực vật|dầu đậu nành|dầu hướng dương|dầu ô liu|dầu oliu,curated_claude_2026-11-05,false
+fg_animal_fat,Food,Mỡ động vật,Animal fat (lard),mỡ lợn|mỡ heo|mỡ động vật|mỡ nước,curated_claude_2026-11-05,false
+food_skinless_poultry,Food,Thịt gia cầm bỏ da,Skinless poultry,thịt gà bỏ da|ức gà|gia cầm bỏ da,curated_claude_2026-11-05,false
+food_water,Food,Nước lọc,Water,nước lọc|nước đun sôi để nguội|nước suối,curated_claude_2026-11-05,false
+fg_sugar_sweetened_beverages,Food,"Đồ uống có đường (nước ngọt, trà sữa...)",Sugar-sweetened beverages,nước ngọt|nước có ga|trà sữa|nước tăng lực|nước giải khát có đường|cà phê sữa đá|nước mía,curated_claude_2026-11-05,false
+fg_fruit_juice,Food,Nước ép trái cây,Fruit juice,nước ép|nước ép trái cây|nước cam ép,curated_claude_2026-11-05,false
+fg_sweets,Food,"Bánh kẹo, mứt, đồ ngọt","Sweets, candies, jams",bánh kẹo|kẹo|bánh ngọt|mứt|chè|đồ ngọt,curated_claude_2026-11-05,false
+food_honey,Food,Mật ong,Honey,mật ong,curated_claude_2026-11-05,false
+food_table_sugar,Food,Đường kính,Table sugar,đường|đường kính|đường cát|đường trắng,curated_claude_2026-11-05,false
+fg_nonnutritive_sweeteners,Food,Chất tạo ngọt không năng lượng,Nonnutritive sweeteners,đường ăn kiêng|chất tạo ngọt|đường cỏ ngọt|stevia|đường không calo,curated_claude_2026-11-05,false
+fg_refined_grains,Food,Ngũ cốc tinh chế,Refined grains,ngũ cốc tinh chế|bột mì trắng|bún|phở|miến,curated_claude_2026-11-05,false
+food_white_bread,Food,Bánh mì trắng,White bread,bánh mì|bánh mỳ|bánh mì trắng|bánh mì sandwich,curated_claude_2026-11-05,false
+food_baked_sweet_potato,Food,Khoai lang nướng,Baked sweet potato,khoai lang nướng,curated_claude_2026-11-05,false
+food_arrowroot_starch,Food,Bột dong,Arrowroot starch,bột dong|bột hoàng tinh|miến dong,curated_claude_2026-11-05,false
+fg_red_meat,Food,Thịt đỏ,Red meat,thịt đỏ|thịt bò|thịt lợn|thịt heo|thịt dê,curated_claude_2026-11-05,false
+fg_fatty_meat,Food,Thịt mỡ,Fatty meat,thịt mỡ|ba chỉ|thịt ba rọi|mỡ thịt,curated_claude_2026-11-05,false
+fg_organ_meats,Food,Nội tạng động vật,Organ meats,nội tạng|cật|lòng lợn|phủ tạng,curated_claude_2026-11-05,false
+food_palm_oil,Food,Dầu cọ,Palm oil,dầu cọ,curated_claude_2026-11-05,false
+food_coconut_oil,Food,Dầu dừa,Coconut oil,dầu dừa,curated_claude_2026-11-05,false
+fg_deep_fried,Food,Món chiên rán kỹ,Deep-fried foods,đồ chiên|đồ rán|món chiên rán|đồ chiên giòn|đồ chiên ngập dầu,curated_claude_2026-11-05,false
+fg_processed_foods,Food,Thực phẩm chế biến sẵn / siêu chế biến,Processed and ultraprocessed foods,đồ chế biến sẵn|thực phẩm đóng gói|đồ ăn nhanh|thực phẩm siêu chế biến,curated_claude_2026-11-05,false
+fg_salty_pickles,Food,"Dưa muối, cà muối",Salt-pickled vegetables,dưa muối|cà muối|dưa cải muối|đồ muối chua,curated_claude_2026-11-05,false
+food_instant_noodles,Food,Mì tôm (mì ăn liền),Instant noodles,mì tôm|mì gói|mì ăn liền,curated_claude_2026-11-05,false
+fg_sausages,Food,Xúc xích,Sausages,xúc xích|lạp xưởng|giò chả|thịt nguội,curated_claude_2026-11-05,false
+food_fish_sauce,Food,Nước mắm (thêm khi ăn),Fish sauce (added at table),nước mắm|nước chấm|mắm,curated_claude_2026-11-05,false
+fg_saturated_fat_foods,Food,Thực phẩm nhiều chất béo bão hòa,Foods high in saturated fat,đồ nhiều mỡ|chất béo bão hòa|đồ béo,curated_claude_2026-11-05,false
+fg_alcohol,Food,"Rượu, bia",Alcoholic beverages,rượu|bia|rượu bia|đồ uống có cồn|rượu vang|nhậu,curated_claude_2026-11-05,false
+food_egg,Food,Trứng gà,Egg,trứng|trứng gà|trứng vịt,curated_claude_2026-11-05,false
+fg_high_protein_intake,Food,Chế độ ăn nhiều đạm,High dietary protein intake,ăn nhiều đạm|ăn nhiều thịt|chế độ giàu protein,curated_claude_2026-11-05,false
+food_guava,Food,Ổi,Guava,ổi,curated_claude_2026-11-05,false
+food_pear,Food,Lê,Pear,lê,curated_claude_2026-11-05,false
+food_apple,Food,Táo,Apple,táo,curated_claude_2026-11-05,false
+food_orange,Food,Cam,Orange,cam,curated_claude_2026-11-05,false
+food_banana,Food,Chuối,Banana,chuối|chuối tiêu|chuối tây,curated_claude_2026-11-05,false
+food_papaya,Food,Đu đủ,Papaya,đu đủ,curated_claude_2026-11-05,false
+food_watermelon,Food,Dưa hấu,Watermelon,dưa hấu,curated_claude_2026-11-05,false
+food_lychee,Food,Vải,Lychee,vải|vải thiều,curated_claude_2026-11-05,false
+food_longan,Food,Nhãn,Longan,nhãn,curated_claude_2026-11-05,false
+food_mango,Food,Xoài,Mango,xoài,curated_claude_2026-11-05,false
+food_jackfruit,Food,Mít,Jackfruit,mít,curated_claude_2026-11-05,false
+sym_polydipsia,Symptom,Khát nhiều,Polydipsia,khát nước nhiều|hay khát|uống nhiều nước|khô miệng khát nước,curated_claude_2026-11-05,false
+sym_polyuria,Symptom,Tiểu nhiều,Polyuria,đi tiểu nhiều|tiểu đêm nhiều|hay đi tiểu|đái nhiều,curated_claude_2026-11-05,false
+sym_weight_loss,Symptom,Sụt cân không rõ nguyên nhân,Unexplained weight loss,sụt cân|gầy sút|giảm cân nhanh không rõ lý do,curated_claude_2026-11-05,false
+sym_polyphagia,Symptom,Ăn nhiều,Polyphagia,hay đói|ăn nhiều mà vẫn gầy|đói cồn cào,curated_claude_2026-11-05,false
+sym_fatigue,Symptom,Mệt mỏi,Fatigue,mệt|uể oải|mệt lả|người mệt mỏi,curated_claude_2026-11-05,false
+sym_blurred_vision,Symptom,Nhìn mờ,Blurred vision,mờ mắt|nhìn không rõ|mắt mờ,curated_claude_2026-11-05,false
+sym_slow_wound_healing,Symptom,Vết thương lâu lành,Slow wound healing,vết thương chậm lành|vết thương khó lành|trầy xước lâu khỏi,curated_claude_2026-11-05,false
+sym_numbness,Symptom,Tê bì chân tay,Numbness / tingling of extremities,tê chân|tê tay|kiến bò|châm chích chân|tê buốt bàn chân,curated_claude_2026-11-05,false
+rf_overweight_obesity,RiskFactor,"Thừa cân, béo phì",Overweight / obesity,béo phì|thừa cân|mập|béo bụng|vòng eo to,curated_claude_2026-11-05,false
+rf_physical_inactivity,RiskFactor,Ít vận động,Physical inactivity,lười vận động|ngồi nhiều|ít tập thể dục|không tập thể dục,curated_claude_2026-11-05,false
+rf_smoking,RiskFactor,Hút thuốc lá,Smoking,hút thuốc|thuốc lá|thuốc lào|thuốc lá điện tử|vape,curated_claude_2026-11-05,false
+rf_family_history,RiskFactor,Tiền sử gia đình mắc tiểu đường,Family history of diabetes,bố mẹ bị tiểu đường|người thân bị tiểu đường|di truyền tiểu đường,curated_claude_2026-11-05,false
+rf_dyslipidemia,RiskFactor,Rối loạn mỡ máu,Dyslipidemia,mỡ máu cao|cholesterol cao|máu nhiễm mỡ|triglyceride cao,curated_claude_2026-11-05,false
+rf_hypertension,RiskFactor,Tăng huyết áp,Hypertension,cao huyết áp|huyết áp cao,curated_claude_2026-11-05,false
+rf_gestational_diabetes_history,RiskFactor,Tiền sử tiểu đường thai kỳ,History of gestational diabetes,từng bị tiểu đường thai kỳ|đái tháo đường thai kỳ,curated_claude_2026-11-05,false
+rf_pcos,RiskFactor,Hội chứng buồng trứng đa nang,Polycystic ovary syndrome,buồng trứng đa nang|PCOS,curated_claude_2026-11-05,false
+rf_heavy_alcohol,RiskFactor,Uống nhiều rượu bia,Heavy alcohol consumption,nghiện rượu|nhậu nhiều|uống rượu thường xuyên,curated_claude_2026-11-05,false
+type1_diabetes,Disease,Đái tháo đường típ 1,Type 1 diabetes mellitus,tiểu đường típ 1|tiểu đường type 1|tiểu đường phụ thuộc insulin,curated_claude_2026-11-05,false
+gestational_diabetes,Disease,Đái tháo đường thai kỳ,Gestational diabetes mellitus,tiểu đường thai kỳ|tiểu đường khi mang thai,curated_claude_2026-11-05,false
+hypoglycemia,Complication,Hạ đường huyết,Hypoglycemia,tụt đường huyết|hạ đường|tụt đường|đường huyết thấp,curated_claude_2026-11-05,false
+diabetic_ketoacidosis,Complication,Nhiễm toan ceton,Diabetic ketoacidosis,nhiễm toan ceton do tiểu đường|DKA|toan ceton,curated_claude_2026-11-05,false

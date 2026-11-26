@@ -1,0 +1,168 @@
+{
+ "logistic": {
+  "tong_dong": 962258,
+  "so_train": 769795,
+  "so_test": 192449,
+  "ty_le_mac": 0.12871163654956538,
+  "nguon": {
+   "brfss": 879487,
+   "kaggle": 82757
+  },
+  "accuracy": 0.7038592042567122,
+  "precision": 0.267316580011554,
+  "recall": 0.7472345579329834,
+  "f1": 0.39376662057227957,
+  "roc_auc": 0.7930352075405974,
+  "ma_tran": [
+   [
+    116948,
+    50731
+   ],
+   [
+    6261,
+    18509
+   ]
+  ],
+  "ty_so_odds": {
+   "nam": 1.0927154365238811,
+   "age": 1.0397947535771181,
+   "bmi": 1.098072017319828,
+   "hypertension": 2.8356616304311553,
+   "heart_disease": 2.075376594151355,
+   "tung_hut_thuoc": 1.1277374702789107
+  },
+  "nhom_nguy_co": [
+   {
+    "nhom": "thấp",
+    "tu": 0.0,
+    "den": 0.4,
+    "so_nguoi": 104510,
+    "ty_le_mac_that": 0.03740311931872548
+   },
+   {
+    "nhom": "trung bình",
+    "tu": 0.4,
+    "den": 0.7,
+    "so_nguoi": 57548,
+    "ty_le_mac_that": 0.17545353444081463
+   },
+   {
+    "nhom": "cao",
+    "tu": 0.7,
+    "den": 1.0,
+    "so_nguoi": 30391,
+    "ty_le_mac_that": 0.354183804415781
+   }
+  ],
+  "giay_du_doan": 0.28
+ },
+ "doan_van": {
+  "so_doan": 2465,
+  "do_dai_tb": 660.2316430020284,
+  "do_dai_min": 150,
+  "do_dai_max": 892,
+  "do_dai_trung_vi": 694.0,
+  "histogram": [
+   26,
+   58,
+   59,
+   122,
+   275,
+   743,
+   1168,
+   14
+  ],
+  "theo_nguon": {
+   "byt_5481_2020": 217,
+   "ada_soc_2026_s01": 97,
+   "ada_soc_2026_s02": 163,
+   "ada_soc_2026_s03": 71,
+   "ada_soc_2026_s04": 183,
+   "ada_soc_2026_s05": 252,
+   "ada_soc_2026_s06": 116,
+   "ada_soc_2026_s07": 104,
+   "ada_soc_2026_s08": 110,
+   "ada_soc_2026_s09": 205,
+   "ada_soc_2026_s10": 207,
+   "ada_soc_2026_s11": 103,
+   "ada_soc_2026_s12": 111,
+   "ada_soc_2026_s13": 124,
+   "ada_soc_2026_s14": 149,
+   "ada_soc_2026_s15": 130,
+   "ada_soc_2026_s16": 111,
+   "ada_soc_2026_s17": 12
+  },
+  "so_trang_pdf": {
+   "dc26-s001.pdf": 14,
+   "dc26-s002.pdf": 23,
+   "dc26-s003.pdf": 11,
+   "dc26-s004.pdf": 28,
+   "dc26-s005.pdf": 43,
+   "dc26-s006.pdf": 18,
+   "dc26-s007.pdf": 16,
+   "dc26-s008.pdf": 17,
+   "dc26-s009.pdf": 33,
+   "dc26-s010.pdf": 30,
+   "dc26-s011.pdf": 15,
+   "dc26-s012.pdf": 16,
+   "dc26-s013.pdf": 20,
+   "dc26-s014.pdf": 24,
+   "dc26-s015.pdf": 18,
+   "dc26-s016.pdf": 17,
+   "dc26-s017.pdf": 2,
+   "byt_5481_qd_2020_dtd_tip2.pdf": 77
+  },
+  "tong_trang_pdf": 422
+ },
+ "cau_goc": {
+  "rules.yaml": {
+   "tong": 154,
+   "khop_khong_nfkc": 143,
+   "khop_nfkc": 154
+  },
+  "complications.yaml": {
+   "tong": 12,
+   "khop_khong_nfkc": 12,
+   "khop_nfkc": 12
+  },
+  "thresholds.yaml": {
+   "tong": 11,
+   "khop_khong_nfkc": 11,
+   "khop_nfkc": 11
+  }
+ },
+ "do_thi": {
+  "nut": {
+   "Chunk": 2465,
+   "Food": 53,
+   "Recommendation": 33,
+   "Exercise": 12,
+   "Complication": 9,
+   "RiskFactor": 9,
+   "Threshold": 9,
+   "Disease": 8,
+   "Symptom": 8,
+   "Test": 6,
+   "Patient": 4,
+   "Drug": 2
+  },
+  "canh": {
+   "MENTIONS": 3867,
+   "RECOMMENDED_FOR": 68,
+   "LIMIT_FOR": 40,
+   "CONTRAINDICATED_FOR": 16,
+   "MAY_CAUSE": 12,
+   "CAUTION_WITH": 9,
+   "SUBSTITUTE_FOR": 9,
+   "HAS_THRESHOLD": 9,
+   "INDICATES": 9,
+   "INCREASES_RISK": 8,
+   "HAS_MEASUREMENT": 7,
+   "HAS_RISK_FACTOR": 5,
+   "HAS_RISK_OF": 4,
+   "SYMPTOM_OF": 3,
+   "SAME_AS": 1
+  }
+ },
+ "thoi_diem": "2026-11-13 13:49"
+}

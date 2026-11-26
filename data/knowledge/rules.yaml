@@ -1,0 +1,2415 @@
+# DiaGuard curated rules (D9). Review rounds 1-3 completed on 2026-11-05 for R001-R240
+# (R179 rejected); rules added later stay verified: false until reviewed.
+#
+# Review protocol (PLAN section 16, 2026-11-04): round 1 Claude self-review ->
+# round 2 user review -> round 3 Claude re-review. A rule becomes verified: true
+# only after all three rounds are recorded in `review`.
+#
+# Each rule cites one guideline document (`source_id`), the PDF page (`page`,
+# 1-based index in the PDF file, not the printed page number), the section, and a
+# verbatim `quote`. `scripts/check_rules.py` verifies that the quote really appears
+# on that page (comparison ignores spacing, punctuation and case).
+#
+# Excluded on purpose (medical-safety rules: no medication advice):
+#   - BYT 5481 p29 "cần giảm liều insulin, thuốc kích thích tiết insulin trước tập"
+#   - ADA recommendations on drug choice / dosing (sections 3.7-3.9, 9, 10.6+)
+
+sources:
+  ada_soc_2026_s02:
+    title: "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes—2026"
+    org: American Diabetes Association
+    year: 2026
+    url: https://doi.org/10.2337/dc26-S002
+    file: data/raw/guidelines/ada_soc_2026/dc26-s002.pdf
+  ada_soc_2026_s03:
+    title: "3. Prevention or Delay of Diabetes and Associated Comorbidities: Standards of Care in Diabetes—2026"
+    org: American Diabetes Association
+    year: 2026
+    url: https://doi.org/10.2337/dc26-S003
+    file: data/raw/guidelines/ada_soc_2026/dc26-s003.pdf
+  ada_soc_2026_s05:
+    title: "5. Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes: Standards of Care in Diabetes—2026"
+    org: American Diabetes Association
+    year: 2026
+    url: https://doi.org/10.2337/dc26-S005
+    file: data/raw/guidelines/ada_soc_2026/dc26-s005.pdf
+  ada_soc_2026_s10:
+    title: "10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes—2026"
+    org: American Diabetes Association
+    year: 2026
+    url: https://doi.org/10.2337/dc26-S010
+    file: data/raw/guidelines/ada_soc_2026/dc26-s010.pdf
+  ada_soc_2026_s12:
+    title: "12. Retinopathy, Neuropathy, and Foot Care: Standards of Care in Diabetes—2026"
+    org: American Diabetes Association
+    year: 2026
+    url: https://doi.org/10.2337/dc26-S012
+    file: data/raw/guidelines/ada_soc_2026/dc26-s012.pdf
+  byt_5481_2020:
+    title: "Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2 (QĐ 5481/QĐ-BYT ngày 30/12/2020)"
+    org: Bộ Y tế Việt Nam
+    year: 2020
+    url: https://benhviendakhoabaria.vn/sites/default/files/files/tin-tuc/5481_dai_thao_duong_type_2.pdf
+    file: data/raw/guidelines/byt_5481_qd_2020_dtd_tip2.pdf
+
+# Curated entities referenced by the rules. Disease/Complication ids are mapped to
+# PrimeKG / MONDO nodes in Phase 2 (06_entity_resolution.py).
+entities:
+  Disease:
+    type2_diabetes: {name_vi: "Đái tháo đường típ 2", name_en: "Type 2 diabetes mellitus"}
+    prediabetes: {name_vi: "Tiền đái tháo đường", name_en: "Prediabetes"}
+    hypertension: {name_vi: "Tăng huyết áp", name_en: "Hypertension"}
+    uncontrolled_hypertension: {name_vi: "Tăng huyết áp chưa kiểm soát", name_en: "Inadequately managed hypertension"}
+    coronary_artery_disease: {name_vi: "Bệnh mạch vành", name_en: "Coronary artery disease"}
+    osteoarthritis: {name_vi: "Thoái hóa khớp", name_en: "Osteoarthritis"}
+  Complication:
+    proliferative_diabetic_retinopathy: {name_vi: "Bệnh võng mạc đái tháo đường tăng sinh", name_en: "Proliferative diabetic retinopathy"}
+    severe_nonproliferative_diabetic_retinopathy: {name_vi: "Bệnh võng mạc đái tháo đường không tăng sinh nặng", name_en: "Severe nonproliferative diabetic retinopathy"}
+    diabetic_peripheral_neuropathy: {name_vi: "Biến chứng thần kinh ngoại biên do đái tháo đường", name_en: "Diabetic peripheral neuropathy"}
+    diabetic_autonomic_neuropathy: {name_vi: "Biến chứng thần kinh tự chủ do đái tháo đường", name_en: "Diabetic autonomic neuropathy"}
+    diabetic_foot_ulcer: {name_vi: "Loét bàn chân đái tháo đường / vết thương hở ở chân", name_en: "Diabetic foot ulcer / open foot sore"}
+    charcot_foot: {name_vi: "Bàn chân Charcot", name_en: "Charcot foot"}
+    diabetic_kidney_disease: {name_vi: "Bệnh thận do đái tháo đường", name_en: "Diabetic kidney disease"}
+  Drug:
+    insulin: {name_vi: "Insulin", name_en: "Insulin"}
+    insulin_secretagogue: {name_vi: "Thuốc kích thích tiết insulin (sulfonylurea, glinide)", name_en: "Insulin secretagogues (sulfonylureas, meglitinides)"}
+  Exercise:
+    ex_brisk_walking: {name_vi: "Đi bộ (nhanh)", name_en: "Walking, brisk", intensity: moderate, type: aerobic, impact: low}
+    ex_post_meal_walking: {name_vi: "Đi bộ sau ăn 10–15 phút", name_en: "Post-meal walking 10-15 min", intensity: light, type: aerobic, impact: low}
+    ex_moderate_aerobic: {name_vi: "Vận động aerobic cường độ vừa", name_en: "Moderate-intensity aerobic activity", intensity: moderate, type: aerobic, impact: low}
+    ex_vigorous_aerobic: {name_vi: "Vận động aerobic cường độ cao", name_en: "Vigorous-intensity aerobic activity", intensity: vigorous, type: aerobic, impact: high}
+    ex_weightbearing_running_jumping: {name_vi: "Chạy, nhảy (chịu lực lên bàn chân)", name_en: "Weight-bearing running / jumping", intensity: vigorous, type: aerobic, impact: high}
+    ex_resistance_training: {name_vi: "Tập kháng lực (dây thun, tạ nhẹ)", name_en: "Resistance training", intensity: moderate, type: resistance, impact: low}
+    ex_heavy_resistance: {name_vi: "Tập kháng lực/tạ nặng", name_en: "Vigorous-intensity resistance exercise / heavy weightlifting", intensity: vigorous, type: resistance, impact: high}
+    ex_combat_sports: {name_vi: "Thể thao đối kháng mạnh", name_en: "Vigorous contact / combat sports", intensity: vigorous, type: aerobic, impact: high}
+    ex_non_weightbearing: {name_vi: "Vận động không chịu lực (đạp xe tại chỗ, bơi, tập tay)", name_en: "Non-weight-bearing activity", intensity: moderate, type: aerobic, impact: low}
+    ex_water_exercise: {name_vi: "Thể dục dưới nước (bơi, đi bộ trong nước)", name_en: "Water exercise (swimming, water walking)", intensity: moderate, type: aerobic, impact: low}
+    ex_flexibility_balance: {name_vi: "Tập dẻo dai và thăng bằng (yoga, thái cực quyền)", name_en: "Flexibility and balance training (yoga, tai chi)", intensity: light, type: flexibility, impact: low}
+    ex_break_sitting: {name_vi: "Đứng dậy đi lại ngắt quãng khi ngồi lâu", name_en: "Breaking up prolonged sitting", intensity: light, type: aerobic, impact: low}
+  Food:
+    fg_nonstarchy_vegetables: {name_vi: "Rau xanh (rau không tinh bột)", name_en: "Nonstarchy vegetables"}
+    fg_whole_fruits: {name_vi: "Trái cây nguyên miếng", name_en: "Whole fruits"}
+    fg_legumes: {name_vi: "Các loại đậu đỗ", name_en: "Legumes"}
+    fg_lean_protein: {name_vi: "Đạm nạc (thịt nạc, cá)", name_en: "Lean proteins"}
+    fg_whole_grains: {name_vi: "Ngũ cốc nguyên hạt", name_en: "Whole grains"}
+    food_brown_rice: {name_vi: "Gạo lứt / gạo lật", name_en: "Brown rice"}
+    food_white_rice: {name_vi: "Gạo trắng (gạo tẻ xát kỹ)", name_en: "White rice"}
+    food_wholemeal_bread: {name_vi: "Bánh mì đen / bánh mì nguyên cám", name_en: "Wholemeal bread"}
+    fg_nuts_seeds: {name_vi: "Các loại hạt (lạc, vừng, hạt điều...)", name_en: "Nuts and seeds"}
+    fg_low_fat_dairy: {name_vi: "Sữa ít béo hoặc sữa thực vật", name_en: "Low-fat dairy or nondairy alternatives"}
+    fg_fatty_fish: {name_vi: "Cá béo (cá thu, cá hồi...)", name_en: "Fatty fish"}
+    fg_fish_seafood: {name_vi: "Cá và thủy hải sản", name_en: "Fish and seafood"}
+    food_tofu: {name_vi: "Đậu phụ", name_en: "Tofu"}
+    fg_vegetable_oils: {name_vi: "Dầu thực vật (dầu đậu nành, hướng dương, ô liu)", name_en: "Vegetable oils"}
+    fg_animal_fat: {name_vi: "Mỡ động vật", name_en: "Animal fat (lard)"}
+    food_skinless_poultry: {name_vi: "Thịt gia cầm bỏ da", name_en: "Skinless poultry"}
+    food_water: {name_vi: "Nước lọc", name_en: "Water"}
+    fg_sugar_sweetened_beverages: {name_vi: "Đồ uống có đường (nước ngọt, trà sữa...)", name_en: "Sugar-sweetened beverages"}
+    fg_fruit_juice: {name_vi: "Nước ép trái cây", name_en: "Fruit juice"}
+    fg_sweets: {name_vi: "Bánh kẹo, mứt, đồ ngọt", name_en: "Sweets, candies, jams"}
+    food_honey: {name_vi: "Mật ong", name_en: "Honey"}
+    food_table_sugar: {name_vi: "Đường kính", name_en: "Table sugar"}
+    fg_nonnutritive_sweeteners: {name_vi: "Chất tạo ngọt không năng lượng", name_en: "Nonnutritive sweeteners"}
+    fg_refined_grains: {name_vi: "Ngũ cốc tinh chế", name_en: "Refined grains"}
+    food_white_bread: {name_vi: "Bánh mì trắng", name_en: "White bread"}
+    food_baked_sweet_potato: {name_vi: "Khoai lang nướng", name_en: "Baked sweet potato"}
+    food_arrowroot_starch: {name_vi: "Bột dong", name_en: "Arrowroot starch"}
+    fg_red_meat: {name_vi: "Thịt đỏ", name_en: "Red meat"}
+    fg_fatty_meat: {name_vi: "Thịt mỡ", name_en: "Fatty meat"}
+    fg_organ_meats: {name_vi: "Nội tạng động vật", name_en: "Organ meats"}
+    food_palm_oil: {name_vi: "Dầu cọ", name_en: "Palm oil"}
+    food_coconut_oil: {name_vi: "Dầu dừa", name_en: "Coconut oil"}
+    fg_deep_fried: {name_vi: "Món chiên rán kỹ", name_en: "Deep-fried foods"}
+    fg_processed_foods: {name_vi: "Thực phẩm chế biến sẵn / siêu chế biến", name_en: "Processed and ultraprocessed foods"}
+    fg_salty_pickles: {name_vi: "Dưa muối, cà muối", name_en: "Salt-pickled vegetables"}
+    food_instant_noodles: {name_vi: "Mì tôm (mì ăn liền)", name_en: "Instant noodles"}
+    fg_sausages: {name_vi: "Xúc xích", name_en: "Sausages"}
+    food_fish_sauce: {name_vi: "Nước mắm (thêm khi ăn)", name_en: "Fish sauce (added at table)"}
+    fg_saturated_fat_foods: {name_vi: "Thực phẩm nhiều chất béo bão hòa", name_en: "Foods high in saturated fat"}
+    fg_alcohol: {name_vi: "Rượu, bia", name_en: "Alcoholic beverages"}
+    food_egg: {name_vi: "Trứng gà", name_en: "Egg"}
+    fg_high_protein_intake: {name_vi: "Chế độ ăn nhiều đạm", name_en: "High dietary protein intake"}
+    food_guava: {name_vi: "Ổi", name_en: "Guava"}
+    food_pear: {name_vi: "Lê", name_en: "Pear"}
+    food_apple: {name_vi: "Táo", name_en: "Apple"}
+    food_orange: {name_vi: "Cam", name_en: "Orange"}
+    food_banana: {name_vi: "Chuối", name_en: "Banana"}
+    food_papaya: {name_vi: "Đu đủ", name_en: "Papaya"}
+    food_watermelon: {name_vi: "Dưa hấu", name_en: "Watermelon"}
+    food_lychee: {name_vi: "Vải", name_en: "Lychee"}
+    food_longan: {name_vi: "Nhãn", name_en: "Longan"}
+    food_mango: {name_vi: "Xoài", name_en: "Mango"}
+    food_jackfruit: {name_vi: "Mít", name_en: "Jackfruit"}
+  RiskFactor:
+    rf_overweight_obesity: {name_vi: "Thừa cân, béo phì", name_en: "Overweight / obesity", modifiable: true}
+    rf_physical_inactivity: {name_vi: "Ít vận động", name_en: "Physical inactivity", modifiable: true}
+    rf_smoking: {name_vi: "Hút thuốc lá", name_en: "Smoking", modifiable: true}
+    rf_family_history: {name_vi: "Tiền sử gia đình mắc tiểu đường", name_en: "Family history of diabetes (first-degree relative)", modifiable: false}
+    rf_dyslipidemia: {name_vi: "Rối loạn mỡ máu", name_en: "Dyslipidemia", modifiable: true}
+    rf_hypertension: {name_vi: "Tăng huyết áp", name_en: "Hypertension", modifiable: true}
+    rf_gestational_diabetes_history: {name_vi: "Tiền sử tiểu đường thai kỳ", name_en: "History of gestational diabetes", modifiable: false}
+    rf_pcos: {name_vi: "Hội chứng buồng trứng đa nang", name_en: "Polycystic ovary syndrome", modifiable: false}
+  Symptom:
+    sym_polyuria: {name_vi: "Tiểu nhiều", name_en: "Polyuria"}
+    sym_polydipsia: {name_vi: "Khát nhiều", name_en: "Polydipsia"}
+    sym_weight_loss: {name_vi: "Sụt cân không rõ nguyên nhân", name_en: "Unexplained weight loss"}
+  Recommendation: {}  # defined inline by RECOMMENDED_FOR rules with from.label Recommendation
+
+rules:
+  # ======================================================================
+  # 1. CONTRAINDICATED_FOR — Exercise -> Complication / Disease
+  # ======================================================================
+  - id: R001
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_vigorous_aerobic}
+    to: {label: Complication, id: proliferative_diabetic_retinopathy}
+    reason_vi: "Vận động aerobic cường độ cao có thể gây xuất huyết dịch kính hoặc bong võng mạc khi có bệnh võng mạc tăng sinh."
+    severity: high
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Retinopathy"
+    quote: "If proliferative diabetic retinopathy or severe nonproliferative diabetic retinopathy is present, then vigorous-intensity aerobic or resistance exercise may be contraindicated because of the risk of triggering vitreous hemorrhage or retinal detachment"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R002
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_vigorous_aerobic}
+    to: {label: Complication, id: severe_nonproliferative_diabetic_retinopathy}
+    reason_vi: "Vận động aerobic cường độ cao có thể gây xuất huyết dịch kính hoặc bong võng mạc khi có bệnh võng mạc không tăng sinh nặng."
+    severity: high
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Retinopathy"
+    quote: "If proliferative diabetic retinopathy or severe nonproliferative diabetic retinopathy is present, then vigorous-intensity aerobic or resistance exercise may be contraindicated"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R003
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_heavy_resistance}
+    to: {label: Complication, id: proliferative_diabetic_retinopathy}
+    reason_vi: "Tập tạ/kháng lực nặng làm tăng huyết áp đột ngột, có thể gây xuất huyết dịch kính hoặc bong võng mạc."
+    severity: high
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Retinopathy"
+    quote: "vigorous-intensity aerobic or resistance exercise may be contraindicated because of the risk of triggering vitreous hemorrhage or retinal detachment"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R004
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_heavy_resistance}
+    to: {label: Complication, id: severe_nonproliferative_diabetic_retinopathy}
+    reason_vi: "Tập tạ/kháng lực nặng có thể gây xuất huyết dịch kính hoặc bong võng mạc khi có bệnh võng mạc không tăng sinh nặng."
+    severity: high
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Retinopathy"
+    quote: "severe nonproliferative diabetic retinopathy is present, then vigorous-intensity aerobic or resistance exercise may be contraindicated"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R005
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_heavy_resistance}
+    to: {label: Complication, id: proliferative_diabetic_retinopathy}
+    reason_vi: "Bộ Y tế khuyên người có biến chứng võng mạc tăng sinh tránh cử tạ vì làm tăng huyết áp nhiều, dễ xuất huyết dịch kính và bong võng mạc."
+    severity: high
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4, mục 5.1.b — Tập thể dục cho BN có biến chứng"
+    quote: "với BN có biến chứng võng mạc tăng sinh, nên tránh các hoạt động làm tăng huyết áp nhiều như cử tạ, thể thao đối kháng mạnh, vì các hoạt động này làm tăng khả năng xuất huyết dịch kính và bong võng mạc"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R006
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_combat_sports}
+    to: {label: Complication, id: proliferative_diabetic_retinopathy}
+    reason_vi: "Thể thao đối kháng mạnh làm tăng huyết áp nhiều, tăng nguy cơ xuất huyết dịch kính và bong võng mạc."
+    severity: high
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4, mục 5.1.b — Tập thể dục cho BN có biến chứng"
+    quote: "nên tránh các hoạt động làm tăng huyết áp nhiều như cử tạ, thể thao đối kháng mạnh"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R007
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_weightbearing_running_jumping}
+    to: {label: Complication, id: diabetic_foot_ulcer}
+    reason_vi: "Người có vết thương hoặc vết loét hở ở chân chỉ nên tập các hoạt động không chịu lực lên bàn chân."
+    severity: high
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Peripheral Neuropathy"
+    quote: "Anyone with a foot injury or open sore should be restricted to non–weightbearing activities"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R008
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_brisk_walking}
+    to: {label: Complication, id: diabetic_foot_ulcer}
+    reason_vi: "Đi bộ là vận động chịu lực lên bàn chân; khi có vết loét hở cần chuyển sang hoạt động không chịu lực cho tới khi bác sĩ cho phép."
+    severity: high
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Peripheral Neuropathy"
+    quote: "Anyone with a foot injury or open sore should be restricted to non–weightbearing activities"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải: đi bộ là vận động chịu lực lên bàn chân, thuộc nhóm bị hạn chế khi có vết loét hở."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R009
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_post_meal_walking}
+    to: {label: Complication, id: diabetic_foot_ulcer}
+    reason_vi: "Đi bộ sau ăn vẫn là vận động chịu lực; khi có vết loét hở ở chân cần thay bằng vận động không chịu lực."
+    severity: high
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Peripheral Neuropathy"
+    quote: "Anyone with a foot injury or open sore should be restricted to non–weightbearing activities"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải: đi bộ là vận động chịu lực lên bàn chân, thuộc nhóm bị hạn chế khi có vết loét hở."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R010
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_weightbearing_running_jumping}
+    to: {label: Complication, id: charcot_foot}
+    reason_vi: "Bàn chân Charcot là tình trạng có thể chống chỉ định một số loại vận động hoặc dễ gây chấn thương; tránh chạy nhảy và hỏi bác sĩ."
+    severity: high
+    source_id: ada_soc_2026_s05
+    page: 16
+    section: "Evaluating Pre-exercise Risk and Baseline Physical Activity"
+    quote: "conditions that might contraindicate certain types of exercise or predispose to injury, such as inadequately managed hypertension, untreated proliferative retinopathy, autonomic neuropathy, orthostatic hypotension, peripheral neuropathy, balance impairment, and a history of foot ulcers or Charcot foot"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải: nguồn nói 'có thể chống chỉ định một số loại vận động'; chọn chạy nhảy (chịu lực mạnh) làm đối tượng."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R011
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_weightbearing_running_jumping}
+    to: {label: Complication, id: diabetic_peripheral_neuropathy}
+    reason_vi: "Giảm cảm giác đau ở chân làm tăng nguy cơ tổn thương da, nhiễm trùng và phá hủy khớp Charcot với một số loại vận động; tránh chạy nhảy chịu lực mạnh."
+    severity: moderate
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Peripheral Neuropathy"
+    quote: "Decreased pain sensation and a higher pain threshold in the extremities can result in an increased risk of skin breakdown, infection, and Charcot joint destruction with some forms of exercise"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải: nguồn nói 'some forms of exercise'; chọn chạy nhảy chịu lực mạnh, mức moderate."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R012
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_vigorous_aerobic}
+    to: {label: Complication, id: diabetic_autonomic_neuropathy}
+    reason_vi: "Biến chứng thần kinh tự chủ làm tăng nguy cơ biến cố khi vận động; cần khám tim mạch trước khi tập nặng hơn mức đã quen."
+    severity: high
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Autonomic Neuropathy"
+    quote: "individuals with diabetic autonomic neuropathy should undergo cardiac investigation before beginning physical activity more intense than that to which they are accustomed"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải thận trọng: nguồn yêu cầu bác sĩ đánh giá trước khi tập, không phải chống chỉ định tuyệt đối; mô hình hóa CONTRAINDICATED để hệ thống không gợi ý cho tới khi bác sĩ cho phép."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R013
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_heavy_resistance}
+    to: {label: Complication, id: diabetic_autonomic_neuropathy}
+    reason_vi: "Tập nặng hơn mức đã quen khi có biến chứng thần kinh tự chủ cần được khám tim mạch trước."
+    severity: high
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Autonomic Neuropathy"
+    quote: "should undergo cardiac investigation before beginning physical activity more intense than that to which they are accustomed"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải thận trọng: nguồn yêu cầu bác sĩ đánh giá trước khi tập, không phải chống chỉ định tuyệt đối; mô hình hóa CONTRAINDICATED để hệ thống không gợi ý cho tới khi bác sĩ cho phép."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R014
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_vigorous_aerobic}
+    to: {label: Disease, id: uncontrolled_hypertension}
+    reason_vi: "Tăng huyết áp chưa kiểm soát có thể là chống chỉ định với một số loại vận động; cần bác sĩ đánh giá trước khi tập cường độ cao."
+    severity: moderate
+    source_id: ada_soc_2026_s05
+    page: 16
+    section: "Evaluating Pre-exercise Risk and Baseline Physical Activity"
+    quote: "conditions that might contraindicate certain types of exercise or predispose to injury, such as inadequately managed hypertension"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải thận trọng: nguồn yêu cầu bác sĩ đánh giá trước khi tập, không phải chống chỉ định tuyệt đối; mô hình hóa CONTRAINDICATED để hệ thống không gợi ý cho tới khi bác sĩ cho phép."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R015
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_heavy_resistance}
+    to: {label: Disease, id: uncontrolled_hypertension}
+    reason_vi: "Tập tạ nặng làm tăng huyết áp đột ngột; người tăng huyết áp chưa kiểm soát cần bác sĩ đánh giá trước."
+    severity: moderate
+    source_id: ada_soc_2026_s05
+    page: 16
+    section: "Evaluating Pre-exercise Risk and Baseline Physical Activity"
+    quote: "conditions that might contraindicate certain types of exercise or predispose to injury, such as inadequately managed hypertension"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải thận trọng: nguồn yêu cầu bác sĩ đánh giá trước khi tập, không phải chống chỉ định tuyệt đối; mô hình hóa CONTRAINDICATED để hệ thống không gợi ý cho tới khi bác sĩ cho phép."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R016
+    type: CONTRAINDICATED_FOR
+    from: {label: Exercise, id: ex_vigorous_aerobic}
+    to: {label: Disease, id: coronary_artery_disease}
+    reason_vi: "Người có bệnh mạch vành cần được kiểm tra trước khi tập cường độ cao."
+    severity: moderate
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4, mục 5.1.a — Đánh giá trước khi tập thể dục"
+    quote: "BN đái tháo đường nên được kiểm tra các biến chứng có thể ảnh hưởng bởi vận động thể lực cường độ cao: bệnh mạch vành, bệnh võng mạc, bệnh thần kinh ngoại biên và biến chứng bàn chân đái tháo đường"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải thận trọng: nguồn yêu cầu bác sĩ đánh giá trước khi tập, không phải chống chỉ định tuyệt đối; mô hình hóa CONTRAINDICATED để hệ thống không gợi ý cho tới khi bác sĩ cho phép."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+
+  # ======================================================================
+  # 2. CAUTION_WITH — Exercise -> Drug (hypoglycemia risk)
+  # ======================================================================
+  - id: R020
+    type: CAUTION_WITH
+    from: {label: Exercise, id: ex_moderate_aerobic}
+    to: {label: Drug, id: insulin}
+    reason_vi: "Người dùng insulin có thể bị hạ đường huyết khi vận động; cần theo dõi đường huyết trước và sau tập và hỏi bác sĩ cách phòng hạ đường huyết."
+    source_id: ada_soc_2026_s05
+    page: 17
+    section: "Physical Activity — Hypoglycemia"
+    quote: "For individuals taking insulin and/or insulin secretagogues, physical activity may cause hypoglycemia if the medication dose or carbohydrate consumption is not adjusted for the exercise session"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R021
+    type: CAUTION_WITH
+    from: {label: Exercise, id: ex_moderate_aerobic}
+    to: {label: Drug, id: insulin_secretagogue}
+    reason_vi: "Người dùng thuốc kích thích tiết insulin có thể bị hạ đường huyết khi vận động; cần theo dõi đường huyết và hỏi bác sĩ."
+    source_id: ada_soc_2026_s05
+    page: 17
+    section: "Physical Activity — Hypoglycemia"
+    quote: "For individuals taking insulin and/or insulin secretagogues, physical activity may cause hypoglycemia"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R022
+    type: CAUTION_WITH
+    from: {label: Exercise, id: ex_vigorous_aerobic}
+    to: {label: Drug, id: insulin}
+    reason_vi: "Vận động cường độ cao khi dùng insulin làm tăng nguy cơ hạ đường huyết, kể cả sau buổi tập."
+    source_id: ada_soc_2026_s05
+    page: 17
+    section: "Physical Activity — Hypoglycemia"
+    quote: "physical activity may cause hypoglycemia if the medication dose or carbohydrate consumption is not adjusted for the exercise session and postbout effect on glucose"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R023
+    type: CAUTION_WITH
+    from: {label: Exercise, id: ex_vigorous_aerobic}
+    to: {label: Drug, id: insulin_secretagogue}
+    reason_vi: "Vận động cường độ cao khi dùng thuốc kích thích tiết insulin làm tăng nguy cơ hạ đường huyết."
+    source_id: ada_soc_2026_s05
+    page: 17
+    section: "Physical Activity — Hypoglycemia"
+    quote: "For individuals taking insulin and/or insulin secretagogues, physical activity may cause hypoglycemia"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R024
+    type: CAUTION_WITH
+    from: {label: Exercise, id: ex_resistance_training}
+    to: {label: Drug, id: insulin}
+    reason_vi: "Tập kháng lực khi dùng insulin có thể gây hạ đường huyết; theo dõi đường huyết trước và sau tập."
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4, mục 5.1.c — Tác dụng của thuốc đái tháo đường và thể dục"
+    quote: "Bệnh đang dùng insulin hoặc thuốc kích thích tiết insulin, hoạt động thể lực làm tăng nguy cơ hạ đường huyết. Do đó cần chú ý theo dõi đường huyết trước và sau tập"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R025
+    type: CAUTION_WITH
+    from: {label: Exercise, id: ex_resistance_training}
+    to: {label: Drug, id: insulin_secretagogue}
+    reason_vi: "Tập kháng lực khi dùng thuốc kích thích tiết insulin có thể gây hạ đường huyết; theo dõi đường huyết trước và sau tập."
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4, mục 5.1.c — Tác dụng của thuốc đái tháo đường và thể dục"
+    quote: "Bệnh đang dùng insulin hoặc thuốc kích thích tiết insulin, hoạt động thể lực làm tăng nguy cơ hạ đường huyết"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R026
+    type: CAUTION_WITH
+    from: {label: Exercise, id: ex_brisk_walking}
+    to: {label: Drug, id: insulin}
+    reason_vi: "Đi bộ cũng có thể gây hạ đường huyết ở người dùng insulin; theo dõi đường huyết trước và sau tập."
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4, mục 5.1.c — Tác dụng của thuốc đái tháo đường và thể dục"
+    quote: "hoạt động thể lực làm tăng nguy cơ hạ đường huyết. Do đó cần chú ý theo dõi đường huyết trước và sau tập"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R027
+    type: CAUTION_WITH
+    from: {label: Exercise, id: ex_brisk_walking}
+    to: {label: Drug, id: insulin_secretagogue}
+    reason_vi: "Đi bộ có thể gây hạ đường huyết ở người dùng thuốc kích thích tiết insulin; theo dõi đường huyết trước và sau tập."
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4, mục 5.1.c — Tác dụng của thuốc đái tháo đường và thể dục"
+    quote: "Bệnh đang dùng insulin hoặc thuốc kích thích tiết insulin, hoạt động thể lực làm tăng nguy cơ hạ đường huyết"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R028
+    type: CAUTION_WITH
+    from: {label: Exercise, id: ex_heavy_resistance}
+    to: {label: Drug, id: insulin}
+    reason_vi: "Tập nặng khi dùng insulin có thể gây hạ đường huyết; theo dõi đường huyết trước và sau tập."
+    source_id: ada_soc_2026_s05
+    page: 17
+    section: "Physical Activity — Hypoglycemia"
+    quote: "For individuals taking insulin and/or insulin secretagogues, physical activity may cause hypoglycemia"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+
+  # ======================================================================
+  # 3. LIMIT_FOR — Food -> Disease
+  # ======================================================================
+  - id: R040
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_sugar_sweetened_beverages}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Thay đồ uống có đường bằng nước lọc hoặc đồ uống ít/không năng lượng để kiểm soát đường huyết và giảm nguy cơ tim mạch chuyển hóa."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.25"
+    quote: "replace sugar-sweetened beverages (including any juices) with water or low-calorie or no-calorie beverages and minimize foods with added sugar to manage glycemia and reduce risk for cardiometabolic disease"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R041
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_sugar_sweetened_beverages}
+    to: {label: Disease, id: prediabetes}
+    reason_vi: "Người có nguy cơ tiểu đường cũng nên thay đồ uống có đường bằng nước lọc."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.25"
+    quote: "Advise people with diabetes and those at risk for diabetes to replace sugar-sweetened beverages (including any juices) with water"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R042
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_fruit_juice}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Nước ép trái cây mất chất xơ nên đường hấp thu nhanh hơn; nên ăn trái cây nguyên múi, nguyên miếng."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Ăn trái cây nên ăn nguyên múi, nguyên miếng không nên ăn nước ép trái cây vì quá trình chế biến đã bị mất chất xơ nên đường bị hấp thu nhanh hơn"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R043
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_sweets}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Hạn chế thức ăn nhiều đường như bánh kẹo, mứt sấy khô."
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "Nên hạn chế các thức ăn chứa nhiều đường như bánh kẹo, mứt sấy khô, mật ong, hoa quả ngọt như mít, đu đủ, xoài"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R044
+    type: LIMIT_FOR
+    from: {label: Food, id: food_honey}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Mật ong chứa nhiều đường và làm tăng đường huyết nhanh."
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "Hạn chế sử dụng các thực phẩm tăng đường huyết nhanh như: Khoai lang nướng, bánh mỳ, bột dong, đường kính, mật ong"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R045
+    type: LIMIT_FOR
+    from: {label: Food, id: food_table_sugar}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Đường kính làm tăng đường huyết nhanh."
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "Hạn chế sử dụng các thực phẩm tăng đường huyết nhanh như: Khoai lang nướng, bánh mỳ, bột dong, đường kính, mật ong"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R046
+    type: LIMIT_FOR
+    from: {label: Food, id: food_baked_sweet_potato}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Khoai lang nướng được Bộ Y tế xếp vào nhóm thực phẩm tăng đường huyết nhanh."
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "Hạn chế sử dụng các thực phẩm tăng đường huyết nhanh như: Khoai lang nướng"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R047
+    type: LIMIT_FOR
+    from: {label: Food, id: food_white_bread}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Bánh mì (trắng) được xếp vào nhóm thực phẩm tăng đường huyết nhanh; nên chọn bánh mì đen."
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "Hạn chế sử dụng các thực phẩm tăng đường huyết nhanh như: Khoai lang nướng, bánh mỳ, bột dong"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải: 'bánh mỳ' trong nguồn hiểu là bánh mì trắng vì cùng trang khuyên dùng bánh mỳ đen."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R048
+    type: LIMIT_FOR
+    from: {label: Food, id: food_arrowroot_starch}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Bột dong được xếp vào nhóm thực phẩm tăng đường huyết nhanh."
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "Hạn chế sử dụng các thực phẩm tăng đường huyết nhanh như: Khoai lang nướng, bánh mỳ, bột dong"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R049
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_refined_grains}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Nên hạn chế ngũ cốc tinh chế, ưu tiên ngũ cốc nguyên hạt."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "minimize consumption of red meat, sugar-sweetened beverages, sweets, refined grains, processed and ultraprocessed foods in people with prediabetes and diabetes"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R050
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_refined_grains}
+    to: {label: Disease, id: prediabetes}
+    reason_vi: "Người tiền tiểu đường cũng nên hạn chế ngũ cốc tinh chế."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "minimize consumption of red meat, sugar-sweetened beverages, sweets, refined grains, processed and ultraprocessed foods in people with prediabetes and diabetes"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R051
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_red_meat}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "ADA khuyên giảm thịt đỏ trong chế độ ăn của người tiểu đường và tiền tiểu đường."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "minimize consumption of red meat, sugar-sweetened beverages, sweets, refined grains, processed and ultraprocessed foods"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R052
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_red_meat}
+    to: {label: Disease, id: prediabetes}
+    reason_vi: "Người tiền tiểu đường nên giảm thịt đỏ."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "minimize consumption of red meat, sugar-sweetened beverages, sweets, refined grains, processed and ultraprocessed foods in people with prediabetes and diabetes"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R053
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_processed_foods}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Hạn chế thực phẩm chế biến sẵn giúp giảm carbohydrate và natri."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.15"
+    quote: "Consider reducing carbohydrate intake for some adults with diabetes to improve glycemia. An effective way to achieve this is by limiting consumption of processed foods"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R054
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_processed_foods}
+    to: {label: Disease, id: prediabetes}
+    reason_vi: "Người tiền tiểu đường nên hạn chế thực phẩm chế biến sẵn, siêu chế biến."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "processed and ultraprocessed foods in people with prediabetes and diabetes"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R055
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_sweets}
+    to: {label: Disease, id: prediabetes}
+    reason_vi: "Người tiền tiểu đường nên hạn chế đồ ngọt."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "minimize consumption of red meat, sugar-sweetened beverages, sweets, refined grains"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R056
+    type: LIMIT_FOR
+    from: {label: Food, id: food_watermelon}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Bộ Y tế xếp dưa hấu vào nhóm trái cây tăng đường huyết nhanh, nên hạn chế."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Hạn chế trái cây có chỉ số tăng đường huyết nhanh: dưa hấu, vải, nhãn, xoài"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R057
+    type: LIMIT_FOR
+    from: {label: Food, id: food_lychee}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Bộ Y tế xếp vải vào nhóm trái cây tăng đường huyết nhanh, nên hạn chế."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Hạn chế trái cây có chỉ số tăng đường huyết nhanh: dưa hấu, vải, nhãn, xoài"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R058
+    type: LIMIT_FOR
+    from: {label: Food, id: food_longan}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Bộ Y tế xếp nhãn vào nhóm trái cây tăng đường huyết nhanh, nên hạn chế."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Hạn chế trái cây có chỉ số tăng đường huyết nhanh: dưa hấu, vải, nhãn, xoài"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R059
+    type: LIMIT_FOR
+    from: {label: Food, id: food_mango}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Bộ Y tế xếp xoài vào nhóm trái cây ngọt, tăng đường huyết nhanh, nên hạn chế."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Hạn chế trái cây có chỉ số tăng đường huyết nhanh: dưa hấu, vải, nhãn, xoài"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R060
+    type: LIMIT_FOR
+    from: {label: Food, id: food_jackfruit}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Mít là trái cây ngọt, Bộ Y tế khuyên hạn chế."
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "hoa quả ngọt như mít, đu đủ, xoài"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R061
+    type: LIMIT_FOR
+    from: {label: Food, id: food_banana}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Chuối thuộc nhóm trái cây có chỉ số đường huyết trung bình, nên ăn vừa phải."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Ăn vừa phải trái cây có đường huyết trung bình: chuối, đu đủ"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Ý nghĩa: ăn vừa phải, không cấm."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R062
+    type: LIMIT_FOR
+    from: {label: Food, id: food_papaya}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Đu đủ nên ăn vừa phải (Bộ Y tế xếp vào nhóm chỉ số đường huyết trung bình và trái cây ngọt cần hạn chế)."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Ăn vừa phải trái cây có đường huyết trung bình: chuối, đu đủ"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Ý nghĩa: ăn vừa phải, không cấm."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R063
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_salty_pickles}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Dưa muối, cà muối chứa nhiều muối; nên ăn nhạt tương đối."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.e — Muối"
+    quote: "Hạn chế các thực phẩm chế biến sẵn chứa nhiều muối: dưa muối, cà muối, mỳ tôm, xúc xích"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R064
+    type: LIMIT_FOR
+    from: {label: Food, id: food_instant_noodles}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Mì tôm chứa nhiều muối, nên hạn chế."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.e — Muối"
+    quote: "Hạn chế các thực phẩm chế biến sẵn chứa nhiều muối: dưa muối, cà muối, mỳ tôm, xúc xích"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R065
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_sausages}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Xúc xích chứa nhiều muối, nên hạn chế."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.e — Muối"
+    quote: "Hạn chế các thực phẩm chế biến sẵn chứa nhiều muối: dưa muối, cà muối, mỳ tôm, xúc xích"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R066
+    type: LIMIT_FOR
+    from: {label: Food, id: food_fish_sauce}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Hạn chế chấm thêm nước mắm, gia vị khi ăn để giảm muối."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.e — Muối"
+    quote: "Hạn chế cho thêm nước mắm, gia vị khi ăn uống"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R067
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_salty_pickles}
+    to: {label: Disease, id: hypertension}
+    reason_vi: "Người tăng huyết áp cần giảm muối; dưa muối, cà muối rất nhiều muối."
+    source_id: ada_soc_2026_s10
+    page: 6
+    section: "Recommendation 10.5"
+    quote: "a Dietary Approaches to Stop Hypertension (DASH)–style eating pattern including reducing sodium"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải: ADA chỉ nói giảm natri; việc gắn món cụ thể dựa trên danh sách thực phẩm nhiều muối của BYT trang 33."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R068
+    type: LIMIT_FOR
+    from: {label: Food, id: food_instant_noodles}
+    to: {label: Disease, id: hypertension}
+    reason_vi: "Người tăng huyết áp cần giảm muối; mì ăn liền chứa nhiều muối."
+    source_id: ada_soc_2026_s10
+    page: 6
+    section: "Recommendation 10.5"
+    quote: "a Dietary Approaches to Stop Hypertension (DASH)–style eating pattern including reducing sodium"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải: ADA chỉ nói giảm natri; việc gắn món cụ thể dựa trên danh sách thực phẩm nhiều muối của BYT trang 33."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R069
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_fatty_meat}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Bộ Y tế khuyên tránh thịt mỡ (nhiều chất béo bão hòa)."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.b — Chất béo"
+    quote: "Tránh ăn các thức ăn: thịt m , nội tạng động vật, dầu cọ, dầu dừa, hoặc các thực ăn chiên rán kỹ"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R070
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_organ_meats}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Nội tạng động vật giàu cholesterol, Bộ Y tế khuyên tránh."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.b — Chất béo"
+    quote: "Tránh ăn các thức ăn: thịt m , nội tạng động vật, dầu cọ, dầu dừa"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R071
+    type: LIMIT_FOR
+    from: {label: Food, id: food_palm_oil}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Dầu cọ nhiều chất béo bão hòa, Bộ Y tế khuyên tránh."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.b — Chất béo"
+    quote: "nội tạng động vật, dầu cọ, dầu dừa, hoặc các thực ăn chiên rán kỹ"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R072
+    type: LIMIT_FOR
+    from: {label: Food, id: food_coconut_oil}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Dầu dừa nhiều chất béo bão hòa, Bộ Y tế khuyên tránh."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.b — Chất béo"
+    quote: "nội tạng động vật, dầu cọ, dầu dừa, hoặc các thực ăn chiên rán kỹ"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R073
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_deep_fried}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Tránh các món chiên rán kỹ; không dùng lại dầu đã chiên ở nhiệt độ cao."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.b — Chất béo"
+    quote: "dầu cọ, dầu dừa, hoặc các thực ăn chiên rán kỹ"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R074
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_saturated_fat_foods}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Hạn chế thực phẩm nhiều chất béo bão hòa để giảm nguy cơ tim mạch."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.31"
+    quote: "limit intake of foods high in saturated fat to help reduce cardiovascular disease risk"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R075
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_alcohol}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Rượu bia có nguy cơ gây hạ đường huyết; nếu uống thì không quá 1–2 đơn vị rượu (1 đơn vị = 10 g cồn ≈ 300 mL bia, 120 mL rượu vang, 30 mL rượu mạnh)."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.f — Đồ uống có chứa cồn"
+    quote: "Người bị bệnh ĐTĐ vẫn được uống rượu nhưng không quá 1-2 đơn vị rượu. Một đơn vị rượu chứa 10g cồn, tương đương 120 mL rượu vang, 300 mL bia, hoặc 30mL rượu mạnh"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R076
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_alcohol}
+    to: {label: Disease, id: prediabetes}
+    reason_vi: "Người có nguy cơ tiểu đường nếu uống rượu bia thì không vượt giới hạn khuyến nghị mỗi ngày."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.18"
+    quote: "Advise adults with diabetes and those at risk for diabetes who consume alcohol to not exceed the recommended daily limits"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R077
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_alcohol}
+    to: {label: Disease, id: hypertension}
+    reason_vi: "Người tăng huyết áp nên hạn chế hoặc tránh rượu bia."
+    source_id: ada_soc_2026_s10
+    page: 6
+    section: "Recommendation 10.5"
+    quote: "limiting or avoiding alcohol consumption"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R078
+    type: LIMIT_FOR
+    from: {label: Food, id: food_egg}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Có thể ăn trứng 2–4 quả/tuần, ăn cả lòng đỏ và lòng trắng."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.c — Chất đạm"
+    quote: "Có thể sử dụng trứng 2-4 quả/tuần, ăn cả lòng đỏ và lòng trắng"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Ý nghĩa: ăn vừa phải, không cấm."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R079
+    type: LIMIT_FOR
+    from: {label: Food, id: fg_high_protein_intake}
+    to: {label: Complication, id: diabetic_kidney_disease}
+    reason_vi: "Người có biến chứng thận được khuyến cáo lượng đạm khoảng 0,8 g/kg cân nặng/ngày; mức cụ thể do bác sĩ, chuyên gia dinh dưỡng điều chỉnh theo giai đoạn suy thận."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.c — Chất đạm"
+    quote: "BN có biến chứng thận, khuyến cáo mức protein là 0,8g/kg cân nặng/ngày"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+
+  # ======================================================================
+  # 4. RECOMMENDED_FOR — Food -> Disease
+  # ======================================================================
+  - id: R100
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_nonstarchy_vegetables}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Ưu tiên rau không tinh bột trong mỗi bữa ăn."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "Eating patterns should emphasize key nutrition principles (inclusion of nonstarchy vegetables, whole fruits, legumes, lean proteins, whole grains, nuts and seeds, and low-fat dairy or nondairy alternatives)"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R101
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_nonstarchy_vegetables}
+    to: {label: Disease, id: prediabetes}
+    note_vi: "Người tiền tiểu đường cũng nên ưu tiên rau không tinh bột."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "inclusion of nonstarchy vegetables, whole fruits, legumes, lean proteins, whole grains, nuts and seeds"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R102
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_whole_fruits}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Ưu tiên trái cây nguyên miếng trong chế độ ăn."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "inclusion of nonstarchy vegetables, whole fruits, legumes"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R103
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_legumes}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Đậu đỗ là nguồn đạm thực vật và chất xơ tốt."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.29"
+    quote: "incorporate more plant-based protein sources (e.g., nuts, seeds, and legumes) as part of an overall diverse eating pattern to reduce cardiovascular disease risk"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R104
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_legumes}
+    to: {label: Disease, id: prediabetes}
+    note_vi: "Đậu đỗ phù hợp cho người tiền tiểu đường."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "inclusion of nonstarchy vegetables, whole fruits, legumes, lean proteins, whole grains"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R105
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_lean_protein}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Ưu tiên các nguồn đạm nạc."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "legumes, lean proteins, whole grains, nuts and seeds"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R106
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_whole_grains}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Ưu tiên ngũ cốc nguyên hạt thay cho ngũ cốc tinh chế."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "lean proteins, whole grains, nuts and seeds, and low-fat dairy or nondairy alternatives"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R107
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_whole_grains}
+    to: {label: Disease, id: prediabetes}
+    note_vi: "Người tiền tiểu đường nên ưu tiên ngũ cốc nguyên hạt."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "lean proteins, whole grains, nuts and seeds, and low-fat dairy or nondairy alternatives"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R108
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: food_brown_rice}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Gạo lứt/gạo lật giàu chất xơ, nên dùng trong bữa ăn."
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "Bữa ăn nên sử dụng các thực phẩm chứa nhiều chất xơ như rau, đậu, các loại ngũ cốc nguyên hạt như gạo lứt/gạo lật, khoai củ, bánh mỳ đen, hoa quả"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R109
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: food_wholemeal_bread}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Bánh mì đen giàu chất xơ hơn bánh mì trắng."
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "các loại ngũ cốc nguyên hạt như gạo lứt/gạo lật, khoai củ, bánh mỳ đen, hoa quả"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R110
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_nuts_seeds}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Các loại hạt là nguồn đạm thực vật, giúp giảm nguy cơ tim mạch."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.29"
+    quote: "incorporate more plant-based protein sources (e.g., nuts, seeds, and legumes)"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R111
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_low_fat_dairy}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Chọn sữa ít béo hoặc sữa thực vật không đường."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "and low-fat dairy or nondairy alternatives"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R112
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_fatty_fish}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Cá béo là một phần của chế độ ăn kiểu Địa Trung Hải, giúp giảm nguy cơ tim mạch."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.30"
+    quote: "consider an eating plan emphasizing elements of a Mediterranean eating pattern, which is rich in fatty fish, nuts, and seeds, to reduce cardiovascular disease risk"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R113
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_fish_seafood}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Tăng cường sử dụng cá và thủy hải sản."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.c — Chất đạm"
+    quote: "Tăng cường sử dụng cá và thủy hải sản"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R114
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: food_tofu}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Đậu phụ ít chất béo bão hòa, là nguồn đạm thực vật."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.b — Chất béo"
+    quote: "Chọn thực phẩm có ít chất béo bão hòa như: cá, thịt nạc, đậu phụ, lạc, vừng"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R115
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: fg_vegetable_oils}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Dùng dầu thực vật thay mỡ động vật; không dùng lại dầu đã chiên rán."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.b — Chất béo"
+    quote: "Chọn các dầu thực vật thay thế cho m động vật: dầu đậu nành, dầu hướng dương"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R116
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: food_skinless_poultry}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Ăn thịt gia cầm bỏ da để giảm chất béo bão hòa."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.c — Chất đạm"
+    quote: "Ăn thịt gia cầm bỏ da"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R117
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: food_water}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Uống nước lọc thay cho các loại đồ uống khác."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.21"
+    quote: "Encourage people with diabetes and those at risk for diabetes to consume water over other beverages"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R118
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: food_water}
+    to: {label: Disease, id: prediabetes}
+    note_vi: "Người có nguy cơ tiểu đường nên uống nước lọc thay đồ uống khác."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.21"
+    quote: "Encourage people with diabetes and those at risk for diabetes to consume water over other beverages"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R119
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: food_guava}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Ổi thuộc nhóm trái cây chỉ số đường huyết thấp theo Bộ Y tế."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Chọn những trái cây có chỉ số đường huyết thấp: ổi, lê, táo, cam"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R120
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: food_pear}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Lê thuộc nhóm trái cây chỉ số đường huyết thấp theo Bộ Y tế."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Chọn những trái cây có chỉ số đường huyết thấp: ổi, lê, táo, cam"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R121
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: food_apple}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Táo thuộc nhóm trái cây chỉ số đường huyết thấp theo Bộ Y tế."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Chọn những trái cây có chỉ số đường huyết thấp: ổi, lê, táo, cam"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R122
+    type: RECOMMENDED_FOR
+    from: {label: Food, id: food_orange}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Cam (ăn nguyên múi) thuộc nhóm trái cây chỉ số đường huyết thấp theo Bộ Y tế."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Chọn những trái cây có chỉ số đường huyết thấp: ổi, lê, táo, cam"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+
+  # ======================================================================
+  # 5. RECOMMENDED_FOR — Exercise -> Disease / Complication
+  # ======================================================================
+  - id: R140
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_moderate_aerobic}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Từ 150 phút/tuần vận động aerobic cường độ vừa đến cao, chia ít nhất 3 ngày, không nghỉ quá 2 ngày liên tiếp."
+    source_id: ada_soc_2026_s05
+    page: 14
+    section: "Recommendation 5.36"
+    quote: "to engage in 150 min or more of moderate- to vigorous-intensity aerobic activity per week, spread over at least 3 days/week"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R141
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_moderate_aerobic}
+    to: {label: Disease, id: prediabetes}
+    note_vi: "Người thừa cân/béo phì có nguy cơ cao: ít nhất 150 phút/tuần vận động cường độ vừa kèm chế độ ăn giảm năng lượng."
+    source_id: ada_soc_2026_s03
+    page: 2
+    section: "Recommendation 3.3"
+    quote: "healthy reduced-calorie eating pattern and ≥150 min/week of moderate-intensity physical activity"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R142
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_brisk_walking}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Đi bộ tổng cộng 150 phút/tuần (khoảng 30 phút/ngày), không ngưng tập 2 ngày liên tiếp."
+    source_id: byt_5481_2020
+    page: 30
+    section: "Phần 4, mục 5.1.e — Khuyến cáo hoạt động thể lực"
+    quote: "đi bộ tổng cộng 150 phút mỗi tuần (hoặc 30 phút mỗi ngày), không nên ngưng luyện tập 2 ngày liên tiếp"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R143
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_post_meal_walking}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Có thể chia nhỏ thời gian tập: đi bộ sau 3 bữa ăn, mỗi lần 10–15 phút."
+    source_id: byt_5481_2020
+    page: 30
+    section: "Phần 4, mục 5.1.e — Khuyến cáo hoạt động thể lực"
+    quote: "đi bộ sau 3 bữa ăn, mỗi lần 10-15 phút"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R144
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_resistance_training}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "2–3 buổi/tuần tập kháng lực vào các ngày không liên tiếp."
+    source_id: ada_soc_2026_s05
+    page: 14
+    section: "Recommendation 5.37"
+    quote: "2–3 sessions/week of resistance exercise on nonconsecutive days"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R145
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_resistance_training}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Bộ Y tế: mỗi tuần nên tập kháng lực 2–3 lần (kéo dây thun, nâng tạ)."
+    source_id: byt_5481_2020
+    page: 30
+    section: "Phần 4, mục 5.1.e — Khuyến cáo hoạt động thể lực"
+    quote: "Mỗi tuần nên tập kháng lực 2-3 lần (kéo dây thun, nâng tạ)"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R146
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_flexibility_balance}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Người cao tuổi bị tiểu đường nên tập dẻo dai và thăng bằng 2–3 lần/tuần (yoga, thái cực quyền)."
+    source_id: ada_soc_2026_s05
+    page: 14
+    section: "Recommendation 5.38"
+    quote: "Counsel most older adults with diabetes to engage in flexibility training and balance training 2–3 times/ week"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Chỉ áp dụng cho người cao tuổi; agent phải lọc theo tuổi."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R147
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_break_sitting}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Ngồi lâu nên đứng dậy đi lại ít nhất mỗi 30 phút."
+    source_id: ada_soc_2026_s05
+    page: 14
+    section: "Recommendation 5.34"
+    quote: "Counsel that prolonged sitting should be interrupted at least every 30 min for blood glucose and other benefits"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R148
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_break_sitting}
+    to: {label: Disease, id: type2_diabetes}
+    note_vi: "Tránh ngồi kéo dài, mỗi 20–30 phút nên đứng dậy đi lại."
+    source_id: byt_5481_2020
+    page: 30
+    section: "Phần 4, mục 5.1.e — Khuyến cáo hoạt động thể lực"
+    quote: "Tránh ngồi kéo dài và mỗi 20 tới 30 phút nên đứng dậy đi lại"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R149
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_water_exercise}
+    to: {label: Disease, id: osteoarthritis}
+    note_vi: "Thể dục dưới nước (bơi, đi bộ nhanh trong nước) phù hợp với người thoái hóa khớp."
+    source_id: byt_5481_2020
+    page: 30
+    section: "Phần 4, mục 5.1.e — Khuyến cáo hoạt động thể lực"
+    quote: "thể dục dưới nước phù hợp với người bị thoái hoá khớp: bơi lội, đi bộ nhanh trong nước"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R150
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_non_weightbearing}
+    to: {label: Complication, id: diabetic_foot_ulcer}
+    note_vi: "Khi có vết thương hoặc vết loét hở ở chân, chỉ tập các hoạt động không chịu lực lên bàn chân."
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Peripheral Neuropathy"
+    quote: "Anyone with a foot injury or open sore should be restricted to non–weightbearing activities"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R151
+    type: RECOMMENDED_FOR
+    from: {label: Exercise, id: ex_brisk_walking}
+    to: {label: Complication, id: diabetic_peripheral_neuropathy}
+    note_vi: "Đi bộ cường độ vừa có thể không làm tăng nguy cơ loét chân ở người có biến chứng thần kinh ngoại biên NẾU mang giày phù hợp."
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Peripheral Neuropathy"
+    quote: "Moderate-intensity walking may not lead to an increased risk of foot ulcers or reulceration in those with peripheral neuropathy who use proper footwear"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Bằng chứng yếu ('may not lead to'); chỉ an toàn khi mang giày phù hợp và không có vết loét (R008 loại trừ khi có loét)."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+
+  # ======================================================================
+  # 6. RECOMMENDED_FOR — Recommendation -> Disease / Complication
+  #    (Recommendation nodes; SUPPORTED_BY is created from source_id/page/section)
+  # ======================================================================
+  - id: R170
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_weight_loss_5_7_percent}
+    to: {label: Disease, id: prediabetes}
+    text_vi: "Người thừa cân/béo phì có nguy cơ cao nên tham gia chương trình phòng ngừa để giảm và duy trì ít nhất 5–7% cân nặng ban đầu."
+    strength: "ADA A"
+    source_id: ada_soc_2026_s03
+    page: 2
+    section: "Recommendation 3.3"
+    quote: "achieve and maintain a weight reduction of at least 5–7% of initial body weight"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R171
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_weight_loss_5_7_percent}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Người thừa cân/béo phì cần kế hoạch giảm cân (dinh dưỡng, vận động, hành vi) với mục tiêu giảm ít nhất 5–7% cân nặng."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.12"
+    quote: "Provide an overweight or obesity treatment plan based on their nutrition, physical activity, and behavioral health status for all people with overweight or obesity, aiming for at least 5–7% weight loss"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R172
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_weight_loss_5_10_percent_byt}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Người thừa cân, béo phì cần giảm cân, mục tiêu giảm 5–10% cân nặng trong 3–6 tháng, giảm năng lượng khẩu phần từ từ 250–500 kcal/ngày, không giảm đột ngột."
+    strength: "BYT"
+    source_id: byt_5481_2020
+    page: 30
+    section: "Phần 4, mục 5.2.2 — Kiểm soát cân nặng"
+    quote: "Người thừa cân, béo phì cần giảm cân, mục tiêu giảm 5-10% trọng lượng cơ thể trong vòng 3-6 tháng"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R173
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_annual_glucose_testing_prediabetes}
+    to: {label: Disease, id: prediabetes}
+    text_vi: "Người tiền tiểu đường nên được xét nghiệm theo dõi tiến triển thành tiểu đường ít nhất mỗi năm một lần."
+    strength: "ADA"
+    source_id: ada_soc_2026_s03
+    page: 1
+    section: "Recommendation 3.1"
+    quote: "In people with prediabetes, monitor for the development of diabetes at least annually"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R174
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_evidence_based_eating_pattern}
+    to: {label: Disease, id: prediabetes}
+    text_vi: "Áp dụng một chế độ ăn có bằng chứng (ví dụ kiểu Địa Trung Hải, ít carbohydrate) để phòng ngừa tiểu đường típ 2."
+    strength: "ADA"
+    source_id: ada_soc_2026_s03
+    page: 2
+    section: "Recommendation 3.4"
+    quote: "eating pattern (e.g., Mediterranean, low carbohydrate) to individuals with prediabetes to prevent type 2 diabetes"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R175
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_cvd_risk_factor_screening}
+    to: {label: Disease, id: prediabetes}
+    text_vi: "Tiền tiểu đường liên quan tăng nguy cơ tim mạch; nên được tầm soát các yếu tố nguy cơ tim mạch có thể thay đổi."
+    strength: "ADA"
+    source_id: ada_soc_2026_s03
+    page: 6
+    section: "Recommendation 3.11"
+    quote: "Prediabetes is associated with heightened cardiovascular risk"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R176
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_fiber_intake}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Ưu tiên nguồn carbohydrate ít chế biến, giàu chất xơ (ít nhất 14 g chất xơ cho mỗi 1.000 kcal)."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.24"
+    quote: "Emphasize minimally processed, nutrient-dense, high-fiber sources of carbohydrate (at least 14 g fiber per 1,000 kcal)"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R177
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_fiber_intake_byt}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Nhu cầu chất xơ 20–30 g/ngày, có nhiều trong rau xanh, vỏ, hạt của cây lấy quả và ngũ cốc."
+    strength: "BYT"
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.g — Chất xơ"
+    quote: "Nhu cầu: 20 – 30g/ngày"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R178
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_sodium_limit}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Ăn nhạt tương đối: dưới 5 g muối/ngày (khoảng 2.000 mg natri/ngày); hạn chế thực phẩm chế biến sẵn nhiều muối."
+    strength: "BYT, WHO"
+    conflict_note: "ADA 5.20 dùng ngưỡng <2.300 mg natri/ngày; BYT dùng <5 g muối (2.000 mg Na)."
+    conflict_resolution: "Chọn <2.000 mg Na (<5 g muối)/ngày: trùng khuyến cáo WHO (Guideline: Sodium intake for adults and children, 2012; nhắc lại trong hướng dẫn muối thay thế 2025) và Bộ Y tế; chặt hơn ADA nên an toàn hơn. R179 (ADA) bị loại. Quyết định ngày 2026-11-05 (PLAN mục 16)."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.e — Muối"
+    quote: "Nên ăn nhạt tương đối, < 5g muối/ngày (2,000 mg Na/ngày)"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Lần đầu changes_requested do mâu thuẫn ngưỡng natri ADA/BYT; chuyển approved sau khi mâu thuẫn được xử lý (conflict_resolution)."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Mâu thuẫn natri đã xử lý: chọn ngưỡng BYT/WHO <2.000 mg Na (<5 g muối)."}
+  - id: R179
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_sodium_limit_ada}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Hạn chế natri dưới 2.300 mg/ngày tùy tình trạng lâm sàng, cách tốt nhất là hạn chế thực phẩm chế biến sẵn."
+    strength: "ADA"
+    conflict_note: "Mâu thuẫn ngưỡng với R178 (BYT <2.000 mg Na)."
+    conflict_resolution: "Bị loại (claude_round3: rejected); dùng R178 theo WHO/BYT."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.20"
+    quote: "Counsel people with diabetes to limit sodium consumption to <2,300 mg/day, as clinically appropriate"
+    verified: false
+    review:
+      claude_round1: {status: changes_requested, date: "2026-11-05", note: "Mâu thuẫn ngưỡng natri giữa ADA (<2.300 mg/ngày) và BYT (<2.000 mg Na, <5 g muối); chờ người dùng quyết định."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: rejected, date: "2026-11-05", note: "Thay bằng R178: WHO (2012, nhắc lại 2025) và Bộ Y tế cùng khuyến cáo <2 g natri/ngày (<5 g muối); ngưỡng ADA <2.300 mg lỏng hơn. Không đưa vào KG."}
+  - id: R180
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_bp_lifestyle}
+    to: {label: Disease, id: hypertension}
+    text_vi: "Người tiểu đường có huyết áp >120/80 mmHg: giảm cân khi cần, ăn theo kiểu DASH (giảm muối), hạn chế hoặc tránh rượu bia, tăng vận động và bỏ thuốc lá."
+    strength: "ADA A"
+    source_id: ada_soc_2026_s10
+    page: 6
+    section: "Recommendation 10.5"
+    quote: "For people with diabetes and blood pressure >120/80 mmHg, advise lifestyle behaviors including weight loss when indicated"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R181
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_alcohol_delayed_hypoglycemia}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Người dùng insulin hoặc thuốc kích thích tiết insulin cần biết dấu hiệu hạ đường huyết muộn và theo dõi đường huyết sau khi uống rượu."
+    strength: "ADA B"
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.19"
+    quote: "the importance of monitoring glucose after drinking alcohol to reduce hypoglycemia risk, especially when using insulin or insulin secretagogues"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R182
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_avoid_vaping}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Không dùng thuốc lá điện tử, kể cả để cai thuốc lá điếu."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 20
+    section: "Tobacco Use"
+    quote: "Individuals with diabetes should be advised to avoid vaping and using e-cigarettes, either as an approach to stop smoking combustible cigarettes or as a recreational drug"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R183
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_smoking_cessation_bp}
+    to: {label: Disease, id: hypertension}
+    text_vi: "Bỏ thuốc lá là một phần của thay đổi lối sống khi huyết áp >120/80 mmHg."
+    strength: "ADA A"
+    source_id: ada_soc_2026_s10
+    page: 6
+    section: "Recommendation 10.5"
+    quote: "increased physical activity, and smoking cessation"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R184
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_sleep_routines}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Duy trì thói quen ngủ tốt, ngủ đều giờ."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 28
+    section: "Recommendation 5.57"
+    quote: "Counsel people with diabetes to practice sleep-promoting routines and habits"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R185
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_sleep_screening}
+    to: {label: Disease, id: prediabetes}
+    text_vi: "Người tiền tiểu đường nên được đánh giá giấc ngủ, gồm cả rối loạn giấc ngủ."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 28
+    section: "Recommendation 5.56"
+    quote: "Screen for sleep health in people with prediabetes or diabetes"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R186
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_supplements_not_recommended}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Không khuyến cáo dùng vitamin, khoáng chất (magie, crom) hay thảo dược, gia vị (quế, nha đam) để hạ đường huyết."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.16"
+    quote: "herbs or spices (e.g., cinnamon and aloe vera) is not recommended for glycemic benefits"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R187
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_medical_nutrition_therapy}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Nên được tư vấn dinh dưỡng cá nhân hóa bởi chuyên gia dinh dưỡng có kinh nghiệm về đái tháo đường."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.10"
+    quote: "Provide individualized medical nutrition therapy by referring people with prediabetes or diabetes to a registered dietitian nutritionist"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R188
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_dsmes}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Tham gia chương trình giáo dục và hỗ trợ tự quản lý bệnh đái tháo đường."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 1
+    section: "Recommendation 5.1"
+    quote: "Advise all people with diabetes to participate in developmentally and culturally appropriate diabetes self-management education and support (DSMES)"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R189
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_daily_foot_self_exam}
+    to: {label: Complication, id: diabetic_peripheral_neuropathy}
+    text_vi: "Người có biến chứng thần kinh ngoại biên nên mang giày phù hợp và tự kiểm tra bàn chân hằng ngày để phát hiện tổn thương sớm."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Peripheral Neuropathy"
+    quote: "All individuals with peripheral neuropathy should wear proper footwear and examine their feet daily to detect lesions early"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R190
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_daily_foot_self_exam_byt}
+    to: {label: Complication, id: diabetic_peripheral_neuropathy}
+    text_vi: "Mang giày phù hợp khi tập thể dục, tự khám chân hằng ngày để ngăn ngừa và phát hiện loét chân."
+    strength: "BYT"
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4, mục 5.1.b — Tập thể dục cho BN có biến chứng"
+    quote: "BN có biến chứng thần kinh ngoại biên, nên mang giày phù hợp khi tập thể dục, tự khám chân hàng ngày để ngăn ngừa và phát hiện loét chân"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R191
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_foot_self_care_education}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Mọi người bệnh đái tháo đường nên được hướng dẫn tự chăm sóc và tự kiểm tra bàn chân hằng ngày (nhìn, sờ, dùng gương)."
+    strength: "ADA"
+    source_id: ada_soc_2026_s12
+    page: 8
+    section: "Recommendation 12.30"
+    quote: "Provide general preventive foot self-care education to all people with diabetes"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R192
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_annual_foot_exam}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Khám bàn chân toàn diện ít nhất mỗi năm một lần để phát hiện nguy cơ loét và cắt cụt."
+    strength: "ADA"
+    source_id: ada_soc_2026_s12
+    page: 8
+    section: "Recommendation 12.23"
+    quote: "Perform a comprehensive foot evaluation at least annually to identify risk factors for ulcers and amputations"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R193
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_therapeutic_footwear}
+    to: {label: Complication, id: diabetic_foot_ulcer}
+    text_vi: "Người có nguy cơ loét cao (mất cảm giác bảo vệ, biến dạng bàn chân, loét, chai chân...) nên dùng giày chuyên dụng."
+    strength: "ADA"
+    source_id: ada_soc_2026_s12
+    page: 8
+    section: "Recommendation 12.31"
+    quote: "The use of specialized therapeutic footwear is recommended for people with diabetes at high risk for ulceration"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R194
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_annual_neuropathy_screening}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Người đái tháo đường típ 2 cần được khám biến chứng thần kinh ngoại biên từ khi chẩn đoán và ít nhất mỗi năm."
+    strength: "ADA"
+    source_id: ada_soc_2026_s12
+    page: 5
+    section: "Recommendation 12.17"
+    quote: "All people with diabetes should be assessed for diabetic peripheral neuropathy starting at diagnosis of type 2 diabetes"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R195
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_ophthalmology_before_intense_exercise}
+    to: {label: Complication, id: proliferative_diabetic_retinopathy}
+    text_vi: "Nên hỏi ý kiến bác sĩ nhãn khoa trước khi bắt đầu kế hoạch tập luyện cường độ cao."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Retinopathy"
+    quote: "Consultation with an ophthalmologist prior to engaging in an intense exercise plan may be appropriate"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R196
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_cardiac_evaluation_autonomic}
+    to: {label: Complication, id: diabetic_autonomic_neuropathy}
+    text_vi: "Cần khám tim mạch trước khi tập nặng hơn mức đã quen."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Autonomic Neuropathy"
+    quote: "individuals with diabetic autonomic neuropathy should undergo cardiac investigation before beginning physical activity"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R197
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_glucose_monitoring_around_exercise}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Người dùng insulin hoặc thuốc kích thích tiết insulin cần theo dõi đường huyết trước và sau tập, và được hướng dẫn xử trí hạ đường huyết khi tập."
+    strength: "BYT"
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4, mục 5.1.c — Tác dụng của thuốc đái tháo đường và thể dục"
+    quote: "Cần giáo dục BN xử trí hạ đường huyết do tập thể dục"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R198
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_whole_fruit_max_20_percent}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Không ăn trái cây quá 20% năng lượng mỗi ngày."
+    strength: "BYT"
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Không nên ăn hoa quả quá 20% mức năng lượng hàng ngày"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R199
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_min_carbohydrate_130g}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Lượng glucid (chất bột đường) nên chiếm 50–60% tổng năng lượng, tối thiểu 130 g/ngày."
+    strength: "BYT"
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "Tối thiểu: 130g Glucid/ngày"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R200
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_no_reuse_frying_oil}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Không dùng lại dầu đã sử dụng ở nhiệt độ cao (xào, rán)."
+    strength: "BYT"
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.b — Chất béo"
+    quote: "Không nên sử dụng lại dầu đã sử dụng ở nhiệt độ cao: xào, rán"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R201
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_asian_bmi_screening}
+    to: {label: Disease, id: prediabetes}
+    text_vi: "Người trưởng thành có BMI ≥ 23 kg/m² kèm ít nhất một yếu tố nguy cơ (người thân bị tiểu đường, tăng huyết áp, ít vận động...) nên làm xét nghiệm tầm soát tiểu đường/tiền tiểu đường."
+    strength: "BYT"
+    source_id: byt_5481_2020
+    page: 11
+    section: "Phần 2, mục 1.2 — Khuyến cáo xét nghiệm tầm soát"
+    quote: "Người trưởng thành ở bất kỳ tuổi nào có thừa cân hoặc béo phì (BMI ≥ 23 kg/m2) và có kèm một trong số các yếu tố nguy cơ sau"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R202
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_physical_activity_baseline}
+    to: {label: Disease, id: prediabetes}
+    text_vi: "Đánh giá mức vận động hiện tại; nếu chưa đạt khuyến nghị thì tăng dần so với mức hiện có."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 14
+    section: "Recommendation 5.34"
+    quote: "For people who do not meet activity guidelines, encourage an increase in physical activities above baseline with the goal of meeting activity guidelines"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+
+  # ======================================================================
+  # 7. SUBSTITUTE_FOR — Food -> Food
+  # ======================================================================
+  - id: R220
+    type: SUBSTITUTE_FOR
+    from: {label: Food, id: food_water}
+    to: {label: Food, id: fg_sugar_sweetened_beverages}
+    reason_vi: "Thay đồ uống có đường bằng nước lọc hoặc đồ uống ít/không năng lượng."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.25"
+    quote: "replace sugar-sweetened beverages (including any juices) with water or low-calorie or no-calorie beverages"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R221
+    type: SUBSTITUTE_FOR
+    from: {label: Food, id: food_water}
+    to: {label: Food, id: fg_fruit_juice}
+    reason_vi: "Nước ép trái cây cũng thuộc nhóm đồ uống có đường cần thay bằng nước lọc."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.25"
+    quote: "replace sugar-sweetened beverages (including any juices) with water"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R222
+    type: SUBSTITUTE_FOR
+    from: {label: Food, id: fg_whole_fruits}
+    to: {label: Food, id: fg_fruit_juice}
+    reason_vi: "Ăn trái cây nguyên múi, nguyên miếng thay vì uống nước ép để giữ chất xơ."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Ăn trái cây nên ăn nguyên múi, nguyên miếng không nên ăn nước ép trái cây"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R223
+    type: SUBSTITUTE_FOR
+    from: {label: Food, id: fg_vegetable_oils}
+    to: {label: Food, id: fg_animal_fat}
+    reason_vi: "Chọn dầu thực vật thay thế cho mỡ động vật."
+    source_id: byt_5481_2020
+    page: 32
+    section: "Phần 4, mục 5.2.3.b — Chất béo"
+    quote: "Chọn các dầu thực vật thay thế cho m động vật"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R224
+    type: SUBSTITUTE_FOR
+    from: {label: Food, id: food_brown_rice}
+    to: {label: Food, id: food_white_rice}
+    reason_vi: "Ưu tiên ngũ cốc nguyên hạt (gạo lứt) thay cho ngũ cốc tinh chế (gạo trắng)."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.14"
+    quote: "whole grains, nuts and seeds, and low-fat dairy or nondairy alternatives) and minimize consumption of red meat, sugar-sweetened beverages, sweets, refined grains"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải: nguồn không nói 'thay thế' trực tiếp; suy ra từ cặp khuyên dùng / hạn chế trong cùng khuyến nghị."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R225
+    type: SUBSTITUTE_FOR
+    from: {label: Food, id: food_wholemeal_bread}
+    to: {label: Food, id: food_white_bread}
+    reason_vi: "Bánh mì đen nhiều chất xơ hơn; bánh mì trắng thuộc nhóm tăng đường huyết nhanh."
+    source_id: byt_5481_2020
+    page: 31
+    section: "Phần 4, mục 5.2.3.a — Chất bột đường"
+    quote: "Hạn chế sử dụng các thực phẩm tăng đường huyết nhanh như: Khoai lang nướng, bánh mỳ"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R226
+    type: SUBSTITUTE_FOR
+    from: {label: Food, id: fg_nonnutritive_sweeteners}
+    to: {label: Food, id: food_table_sugar}
+    reason_vi: "Chất tạo ngọt không năng lượng có thể dùng thay sản phẩm có đường, ở mức vừa phải và trong thời gian ngắn."
+    source_id: ada_soc_2026_s05
+    page: 5
+    section: "Recommendation 5.22"
+    quote: "nonnutritive sweeteners can be used in place of sugar-sweetened products if consumed in moderation and for the short term"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: ""}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF."}
+  - id: R227
+    type: SUBSTITUTE_FOR
+    from: {label: Food, id: food_guava}
+    to: {label: Food, id: food_mango}
+    reason_vi: "Chọn trái cây chỉ số đường huyết thấp (ổi) thay cho trái cây tăng đường huyết nhanh (xoài)."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Chọn những trái cây có chỉ số đường huyết thấp: ổi, lê, táo, cam"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải: nguồn không nói 'thay thế' trực tiếp; suy ra từ cặp khuyên dùng / hạn chế trong cùng khuyến nghị."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  - id: R228
+    type: SUBSTITUTE_FOR
+    from: {label: Food, id: food_orange}
+    to: {label: Food, id: food_lychee}
+    reason_vi: "Chọn trái cây chỉ số đường huyết thấp (cam) thay cho trái cây tăng đường huyết nhanh (vải)."
+    source_id: byt_5481_2020
+    page: 33
+    section: "Phần 4, mục 5.2.3.d — Trái cây"
+    quote: "Chọn những trái cây có chỉ số đường huyết thấp: ổi, lê, táo, cam"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Diễn giải: nguồn không nói 'thay thế' trực tiếp; suy ra từ cặp khuyên dùng / hạn chế trong cùng khuyến nghị."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt toàn bộ rules.yaml trong phiên chat; giao Claude xử lý hai mâu thuẫn ADA/BYT theo khuyến cáo của các tổ chức y tế."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang PDF; diễn giải thận trọng, giữ nguyên."}
+  # ======================================================================
+  # Added 2026-11-05 after review round 2 (exercise glucose conflict, PLAN section 16);
+  # reviewed in all three rounds the same day.
+  - id: R229
+    type: RECOMMENDED_FOR
+    from: {label: Recommendation, id: rec_exercise_glucose_check}
+    to: {label: Disease, id: type2_diabetes}
+    text_vi: "Người đái tháo đường đo được glucose huyết >14,0 mmol/L (>250 mg/dL) hoặc <5,5 mmol/L (<100 mg/dL), hoặc đang thấy đói, mệt thì không tập thể dục lúc đó; hỏi bác sĩ cách xử trí."
+    strength: "BYT"
+    conflict_note: "ADA 2026 (mục 5, tr. 18) chỉ nêu ăn thêm carbohydrate khi glucose trước tập <90 mg/dL (5,0 mmol/L) ở người dùng insulin/thuốc kích thích tiết insulin; không có ngưỡng trên trong Standards of Care 2026."
+    conflict_resolution: "Chọn ngưỡng BYT (>14,0 hoặc <5,5 mmol/L): chặt hơn ADA ở cả hai đầu, không đòi hỏi điều chỉnh thuốc/khẩu phần (ngoài phạm vi hệ thống), và gần ngưỡng 250 mg/dL (13,9 mmol/L) kèm thử ceton của ADA/ACSM 2016. Quyết định ngày 2026-11-05 (PLAN mục 16)."
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4, mục 5.1.a — Tập thể dục"
+    quote: "Không tập thể dục nếu glucose huyết >14,0 hoặc <5,5 mmol/L, hoặc cảm thấy đói, mệt"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn BYT; chỉ thêm quy đổi mg/dL (1 mmol/L = 18 mg/dL) và lời khuyên hỏi bác sĩ."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt trong phiên chat (cùng checkpoint 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang 29; quy đổi 14,0 mmol/L ≈ 250 mg/dL và 5,5 mmol/L ≈ 100 mg/dL đúng (×18, làm tròn); không chứa lời khuyên về thuốc."}
+  # ======================================================================
+  # Added 2026-11-05 in Phase 2: risk factors (INCREASES_RISK).
+  - id: R230
+    type: INCREASES_RISK
+    from: {label: RiskFactor, id: rf_overweight_obesity}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Nguy cơ mắc tiểu đường típ 2 tăng khi béo phì."
+    strength: "ADA"
+    source_id: ada_soc_2026_s02
+    page: 11
+    section: "Section 2, Prevention of Type 2 Diabetes"
+    quote: "The risk of developing type 2 diabetes increases with age, obesity, and lack of physical activity"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; thêm ở Phase 2 để nối yếu tố nguy cơ với bệnh. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang; reason_vi chỉ diễn đạt lại nội dung trích dẫn, không thêm ý; không chứa lời khuyên về thuốc."}
+  - id: R231
+    type: INCREASES_RISK
+    from: {label: RiskFactor, id: rf_physical_inactivity}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Nguy cơ mắc tiểu đường típ 2 tăng khi ít vận động."
+    strength: "ADA"
+    source_id: ada_soc_2026_s02
+    page: 11
+    section: "Section 2, Prevention of Type 2 Diabetes"
+    quote: "The risk of developing type 2 diabetes increases with age, obesity, and lack of physical activity"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; thêm ở Phase 2 để nối yếu tố nguy cơ với bệnh. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang; reason_vi chỉ diễn đạt lại nội dung trích dẫn, không thêm ý; không chứa lời khuyên về thuốc."}
+  - id: R232
+    type: INCREASES_RISK
+    from: {label: RiskFactor, id: rf_gestational_diabetes_history}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Tiểu đường típ 2 gặp nhiều hơn ở người từng bị tiểu đường thai kỳ."
+    strength: "ADA"
+    source_id: ada_soc_2026_s02
+    page: 11
+    section: "Section 2, Prevention of Type 2 Diabetes"
+    quote: "It occurs more frequently in individuals with prediabetes, prior gestational diabetes mellitus, or polycystic ovary syndrome"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; thêm ở Phase 2 để nối yếu tố nguy cơ với bệnh. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang; reason_vi chỉ diễn đạt lại nội dung trích dẫn, không thêm ý; không chứa lời khuyên về thuốc."}
+  - id: R233
+    type: INCREASES_RISK
+    from: {label: RiskFactor, id: rf_pcos}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Tiểu đường típ 2 gặp nhiều hơn ở người có hội chứng buồng trứng đa nang."
+    strength: "ADA"
+    source_id: ada_soc_2026_s02
+    page: 11
+    section: "Section 2, Prevention of Type 2 Diabetes"
+    quote: "It occurs more frequently in individuals with prediabetes, prior gestational diabetes mellitus, or polycystic ovary syndrome"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; thêm ở Phase 2 để nối yếu tố nguy cơ với bệnh. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang; reason_vi chỉ diễn đạt lại nội dung trích dẫn, không thêm ý; không chứa lời khuyên về thuốc."}
+  - id: R234
+    type: INCREASES_RISK
+    from: {label: RiskFactor, id: rf_hypertension}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Tiểu đường típ 2 phổ biến hơn ở người tăng huyết áp."
+    strength: "ADA"
+    source_id: ada_soc_2026_s02
+    page: 11
+    section: "Section 2, Prevention of Type 2 Diabetes"
+    quote: "It is also more common in people with hypertension or dyslipidemia"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; thêm ở Phase 2 để nối yếu tố nguy cơ với bệnh. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang; reason_vi chỉ diễn đạt lại nội dung trích dẫn, không thêm ý; không chứa lời khuyên về thuốc."}
+  - id: R235
+    type: INCREASES_RISK
+    from: {label: RiskFactor, id: rf_dyslipidemia}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Tiểu đường típ 2 phổ biến hơn ở người rối loạn mỡ máu."
+    strength: "ADA"
+    source_id: ada_soc_2026_s02
+    page: 11
+    section: "Section 2, Prevention of Type 2 Diabetes"
+    quote: "It is also more common in people with hypertension or dyslipidemia"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; thêm ở Phase 2 để nối yếu tố nguy cơ với bệnh. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang; reason_vi chỉ diễn đạt lại nội dung trích dẫn, không thêm ý; không chứa lời khuyên về thuốc."}
+  - id: R236
+    type: INCREASES_RISK
+    from: {label: RiskFactor, id: rf_family_history}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Có người thân bậc một mắc tiểu đường là yếu tố nguy cơ trong tiêu chí sàng lọc của ADA."
+    strength: "ADA"
+    source_id: ada_soc_2026_s02
+    page: 9
+    section: "Table 2.5 — Criteria for screening for diabetes or prediabetes in asymptomatic adults"
+    quote: "First-degree relative with diabetes"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; thêm ở Phase 2 để nối yếu tố nguy cơ với bệnh. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: trích dẫn khớp trang; reason_vi chỉ diễn đạt lại nội dung trích dẫn, không thêm ý; không chứa lời khuyên về thuốc."}
+  - id: R237
+    type: INCREASES_RISK
+    from: {label: RiskFactor, id: rf_smoking}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Hút thuốc lá làm tăng nguy cơ tiểu đường típ 2 theo liều (càng hút nhiều nguy cơ càng cao); nguy cơ giảm dần khi bỏ thuốc."
+    strength: "ADA"
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Section 5, Tobacco and Nicotine Products"
+    quote: "a dose-response relation for current smoking and the risk for type 2 diabetes; this risk decreases as the time since quitting increases"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; thêm ở Phase 2 để nối yếu tố nguy cơ với bệnh. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: nối thêm vế sau của cùng câu (tr. 19) vào quote để có căn cứ cho ý 'nguy cơ giảm khi bỏ thuốc'; nội dung reason_vi không đổi."}
+  # Added 2026-11-05 in Phase 2: classic symptoms (SYMPTOM_OF).
+  - id: R238
+    type: SYMPTOM_OF
+    from: {label: Symptom, id: sym_polyuria}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Tiểu nhiều là một triệu chứng kinh điển của tăng đường huyết; kèm đường huyết bất kỳ ≥ 200 mg/dL (11,1 mmol/L) thì đủ tiêu chuẩn gợi ý tiểu đường (cần bác sĩ xác nhận)."
+    strength: "ADA"
+    source_id: ada_soc_2026_s02
+    page: 2
+    section: "Section 2, Use of Fasting Plasma Glucose or 2-Hour Plasma Glucose for Screening and Diagnosis of Diabetes"
+    quote: "where a person has classic symptoms of hyperglycemia (e.g., polyuria, polydipsia, unexplained weight loss) or presents with hyperglycemic crisis, measurement of random plasma glucose is sufficient to diagnose diabetes (symptoms of hyperglycemia or hyperglycemic crisis plus random plasma glucose ≥200 mg/dL [≥11.1 mmol/L])"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; PrimeKG không nối triệu chứng kinh điển với tiểu đường típ 2 nên cần cạnh có nguồn. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: chuyển trích dẫn sang tr. 2 (đoạn 'Use of Fasting Plasma Glucose...'), câu chứa cả triệu chứng kinh điển lẫn ngưỡng ≥200 mg/dL đã nêu trong reason_vi; nội dung reason_vi không đổi; không chứa lời khuyên về thuốc."}
+  - id: R239
+    type: SYMPTOM_OF
+    from: {label: Symptom, id: sym_polydipsia}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Khát nhiều là một triệu chứng kinh điển của tăng đường huyết; kèm đường huyết bất kỳ ≥ 200 mg/dL (11,1 mmol/L) thì đủ tiêu chuẩn gợi ý tiểu đường (cần bác sĩ xác nhận)."
+    strength: "ADA"
+    source_id: ada_soc_2026_s02
+    page: 2
+    section: "Section 2, Use of Fasting Plasma Glucose or 2-Hour Plasma Glucose for Screening and Diagnosis of Diabetes"
+    quote: "where a person has classic symptoms of hyperglycemia (e.g., polyuria, polydipsia, unexplained weight loss) or presents with hyperglycemic crisis, measurement of random plasma glucose is sufficient to diagnose diabetes (symptoms of hyperglycemia or hyperglycemic crisis plus random plasma glucose ≥200 mg/dL [≥11.1 mmol/L])"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; PrimeKG không nối triệu chứng kinh điển với tiểu đường típ 2 nên cần cạnh có nguồn. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: chuyển trích dẫn sang tr. 2 (đoạn 'Use of Fasting Plasma Glucose...'), câu chứa cả triệu chứng kinh điển lẫn ngưỡng ≥200 mg/dL đã nêu trong reason_vi; nội dung reason_vi không đổi; không chứa lời khuyên về thuốc."}
+  - id: R240
+    type: SYMPTOM_OF
+    from: {label: Symptom, id: sym_weight_loss}
+    to: {label: Disease, id: type2_diabetes}
+    reason_vi: "Sụt cân không rõ nguyên nhân là một triệu chứng kinh điển của tăng đường huyết; kèm đường huyết bất kỳ ≥ 200 mg/dL (11,1 mmol/L) thì đủ tiêu chuẩn gợi ý tiểu đường (cần bác sĩ xác nhận)."
+    strength: "ADA"
+    source_id: ada_soc_2026_s02
+    page: 2
+    section: "Section 2, Use of Fasting Plasma Glucose or 2-Hour Plasma Glucose for Screening and Diagnosis of Diabetes"
+    quote: "where a person has classic symptoms of hyperglycemia (e.g., polyuria, polydipsia, unexplained weight loss) or presents with hyperglycemic crisis, measurement of random plasma glucose is sufficient to diagnose diabetes (symptoms of hyperglycemia or hyperglycemic crisis plus random plasma glucose ≥200 mg/dL [≥11.1 mmol/L])"
+    verified: true
+    review:
+      claude_round1: {status: approved, date: "2026-11-05", note: "Trích nguyên văn ADA; PrimeKG không nối triệu chứng kinh điển với tiểu đường típ 2 nên cần cạnh có nguồn. Chờ người dùng duyệt vòng 2."}
+      user_round2: {status: approved, date: "2026-11-05", note: "Người dùng duyệt R230–R240 trong phiên chat (cuối Phase 2)."}
+      claude_round3: {status: approved, date: "2026-11-05", note: "Duyệt lại: chuyển trích dẫn sang tr. 2 (đoạn 'Use of Fasting Plasma Glucose...'), câu chứa cả triệu chứng kinh điển lẫn ngưỡng ≥200 mg/dL đã nêu trong reason_vi; nội dung reason_vi không đổi; không chứa lời khuyên về thuốc."}

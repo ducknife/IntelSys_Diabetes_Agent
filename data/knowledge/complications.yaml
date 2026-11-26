@@ -1,0 +1,132 @@
+# Cạnh "có thể gây" (MAY_CAUSE): bệnh → biến chứng, bổ sung cho project (bước 3d, 2026-11-13).
+# Cùng định dạng với rules.yaml. Câu gốc đã kiểm tra bằng code/check_quotes.py.
+
+sources:
+  byt_5481_2020:
+    title: "QĐ 5481/QĐ-BYT (2020): Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2"
+    file: raw/guidelines/byt_5481_qd_2020_dtd_tip2.pdf
+  ada_soc_2026_s05:
+    title: "ADA Standards of Care in Diabetes 2026, phần 5: Hành vi sức khoẻ"
+    file: raw/guidelines/ada_soc_2026/dc26-s005.pdf
+
+rules:
+  - id: C01
+    type: MAY_CAUSE
+    from: {label: Disease, id: type2_diabetes}
+    to: {label: Complication, id: proliferative_diabetic_retinopathy}
+    reason_vi: "Biến chứng mắt nặng nhất của đái tháo đường là bệnh võng mạc tăng sinh, có thể gây mù."
+    source_id: byt_5481_2020
+    page: 50
+    section: "Phần 8, mục 1.1 — Biến chứng mắt"
+    quote: "Biến chứng nặng là bệnh võng mạc tăng sinh do ĐTĐ"
+    verified: true
+  - id: C02
+    type: MAY_CAUSE
+    from: {label: Disease, id: type2_diabetes}
+    to: {label: Complication, id: severe_nonproliferative_diabetic_retinopathy}
+    reason_vi: "Đái tháo đường gây bệnh võng mạc không tăng sinh, giai đoạn nặng có thể tổn thương hoàng điểm."
+    source_id: byt_5481_2020
+    page: 50
+    section: "Phần 8, mục 1.1 — Biến chứng mắt"
+    quote: "Bệnh võng mạc không tăng sinh (viêm võng mạc tổn thương nền)"
+    verified: true
+  - id: C03
+    type: MAY_CAUSE
+    from: {label: Disease, id: type2_diabetes}
+    to: {label: Complication, id: diabetic_kidney_disease}
+    reason_vi: "Đái tháo đường gây biến chứng thận; người ĐTĐ típ 2 cần tầm soát thận ngay khi chẩn đoán."
+    source_id: byt_5481_2020
+    page: 51
+    section: "Phần 8, mục 1.2 — Biến chứng thận"
+    quote: "Cần tầm soát biến chứng thận cho người bệnh ĐTĐ típ 1 sau 5 năm và người bệnh ĐTĐ típ 2 ngay khi chẩn đoán"
+    verified: true
+  - id: C04
+    type: MAY_CAUSE
+    from: {label: Disease, id: type2_diabetes}
+    to: {label: Complication, id: diabetic_peripheral_neuropathy}
+    reason_vi: "Đái tháo đường gây biến chứng thần kinh ngoại biên; cần đánh giá ngay khi chẩn đoán và mỗi năm."
+    source_id: byt_5481_2020
+    page: 52
+    section: "Phần 8, mục 3 — Biến chứng thần kinh"
+    quote: "Tất cả BN cần được đánh giá về bệnh thần kinh ngoại biên"
+    verified: true
+  - id: C05
+    type: MAY_CAUSE
+    from: {label: Disease, id: type2_diabetes}
+    to: {label: Complication, id: diabetic_autonomic_neuropathy}
+    reason_vi: "Đái tháo đường gây biến chứng thần kinh tự chủ."
+    source_id: byt_5481_2020
+    page: 52
+    section: "Phần 8, mục 3 — Biến chứng thần kinh"
+    quote: "Cần khám các biến chứng thần kinh tự chủ do ĐTĐ"
+    verified: true
+  - id: C06
+    type: MAY_CAUSE
+    from: {label: Disease, id: type2_diabetes}
+    to: {label: Complication, id: diabetic_foot_ulcer}
+    reason_vi: "Ở người đái tháo đường, ngón chân dễ chấn thương, dễ thành ổ loét, nhiễm trùng và hoại thư."
+    source_id: byt_5481_2020
+    page: 52
+    section: "Phần 8, mục 4 — Bàn chân người ĐTĐ"
+    quote: "Những ngón chân dễ bị chấn thương, dễ hình thành những cục chai, ổ loét, nhiễm trùng và hoại thư"
+    verified: true
+  - id: C07
+    type: MAY_CAUSE
+    from: {label: Complication, id: diabetic_peripheral_neuropathy}
+    to: {label: Complication, id: diabetic_foot_ulcer}
+    reason_vi: "Tổn thương thần kinh làm khô da, da dễ nứt nẻ, loét và hoại tử."
+    source_id: byt_5481_2020
+    page: 52
+    section: "Phần 8, mục 4 — Bàn chân người ĐTĐ"
+    quote: "Tổn thương thần kinh gây giảm tiết mồ hôi và khô da, làm da người bệnh dễ nứt nẻ, loét và hoại tử"
+    verified: true
+  - id: C08
+    type: MAY_CAUSE
+    from: {label: Complication, id: diabetic_peripheral_neuropathy}
+    to: {label: Complication, id: charcot_foot}
+    reason_vi: "Mất cảm giác đau ở chân làm tăng nguy cơ tổn thương da, nhiễm trùng và phá huỷ khớp Charcot."
+    source_id: ada_soc_2026_s05
+    page: 19
+    section: "Exercise in the Presence of Complications — Peripheral Neuropathy"
+    quote: "Decreased pain sensation and a higher pain threshold in the extremities can result in an increased risk of skin breakdown, infection, and Charcot joint destruction"
+    verified: true
+  - id: C09
+    type: MAY_CAUSE
+    from: {label: Disease, id: type2_diabetes}
+    to: {label: Complication, id: diabetic_ketoacidosis}
+    reason_vi: "Nhiễm toan ceton là biến chứng cấp tính đe doạ tính mạng của đái tháo đường."
+    source_id: byt_5481_2020
+    page: 44
+    section: "Phần 7 — Biến chứng cấp tính"
+    quote: "Đái tháo đường có nhiễm toan ketone, toan lactic và tăng đường huyết có tăng áp lực thẩm thấu là những biến chứng cấp tính đe dọa tính mạng"
+    verified: true
+  - id: C10
+    type: MAY_CAUSE
+    from: {label: Disease, id: type2_diabetes}
+    to: {label: Disease, id: coronary_artery_disease}
+    reason_vi: "Người đái tháo đường bị bệnh mạch vành nhiều gấp 2–3 lần người không mắc."
+    source_id: byt_5481_2020
+    page: 52
+    section: "Phần 8, mục 2.1 — Bệnh lý mạch vành"
+    quote: "Bệnh lý mạch vành: Người ĐTĐ tăng gấp 2-3 lần người không ĐTĐ"
+    verified: true
+  - id: C11
+    type: MAY_CAUSE
+    from: {label: Drug, id: insulin}
+    to: {label: Complication, id: hypoglycemia}
+    reason_vi: "Người dùng insulin có thể bị hạ đường huyết, nhất là khi vận động."
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4 — Hoạt động thể lực"
+    quote: "Bệnh đang dùng insulin hoặc thuốc kích thích tiết insulin, hoạt động thể lực làm tăng nguy cơ hạ đường huyết"
+    verified: true
+  - id: C12
+    type: MAY_CAUSE
+    from: {label: Drug, id: insulin_secretagogue}
+    to: {label: Complication, id: hypoglycemia}
+    reason_vi: "Người dùng thuốc kích thích tiết insulin có thể bị hạ đường huyết, nhất là khi vận động."
+    source_id: byt_5481_2020
+    page: 29
+    section: "Phần 4 — Hoạt động thể lực"
+    quote: "Bệnh đang dùng insulin hoặc thuốc kích thích tiết insulin, hoạt động thể lực làm tăng nguy cơ hạ đường huyết"
+    verified: true

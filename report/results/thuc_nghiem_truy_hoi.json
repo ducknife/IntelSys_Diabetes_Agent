@@ -1,0 +1,290 @@
+{
+ "so_cau": 20,
+ "so_ung_vien": 20,
+ "so_doan": 2465,
+ "bo_de": [
+  {
+   "cau_hoi": "Người tiểu đường uống rượu bia được không, uống bao nhiêu?",
+   "dap_an": [
+    "byt_5481_2020 tr.33"
+   ]
+  },
+  {
+   "cau_hoi": "Mỗi tuần nên tập thể dục bao nhiêu phút?",
+   "dap_an": [
+    "ada_soc_2026_s05 tr.14"
+   ]
+  },
+  {
+   "cau_hoi": "Dùng thuốc lá điện tử để cai thuốc lá có được không?",
+   "dap_an": [
+    "ada_soc_2026_s05 tr.20"
+   ]
+  },
+  {
+   "cau_hoi": "Uống quế hay nha đam có giúp hạ đường huyết không?",
+   "dap_an": [
+    "ada_soc_2026_s05 tr.5"
+   ]
+  },
+  {
+   "cau_hoi": "Bị bệnh võng mạc thì có nên tập thể dục nặng không?",
+   "dap_an": [
+    "ada_soc_2026_s05 tr.19",
+    "byt_5481_2020 tr.29"
+   ]
+  },
+  {
+   "cau_hoi": "Ngồi làm việc cả ngày thì bao lâu nên đứng dậy đi lại?",
+   "dap_an": [
+    "ada_soc_2026_s05 tr.16",
+    "byt_5481_2020 tr.30"
+   ]
+  },
+  {
+   "cau_hoi": "Người thừa cân nên giảm bao nhiêu cân để phòng tiểu đường?",
+   "dap_an": [
+    "ada_soc_2026_s03 tr.2",
+    "byt_5481_2020 tr.29"
+   ]
+  },
+  {
+   "cau_hoi": "Khi nào cần khám biến chứng thần kinh ngoại biên?",
+   "dap_an": [
+    "ada_soc_2026_s12 tr.5",
+    "byt_5481_2020 tr.52"
+   ]
+  },
+  {
+   "cau_hoi": "Mỗi ngày được ăn bao nhiêu muối?",
+   "dap_an": [
+    "ada_soc_2026_s10 tr.6",
+    "byt_5481_2020 tr.33"
+   ]
+  },
+  {
+   "cau_hoi": "HbA1c bao nhiêu thì được chẩn đoán đái tháo đường?",
+   "dap_an": [
+    "ada_soc_2026_s02 tr.2",
+    "byt_5481_2020 tr.11"
+   ]
+  },
+  {
+   "cau_hoi": "Đang tiêm insulin thì tập thể dục cần chú ý gì?",
+   "dap_an": [
+    "ada_soc_2026_s05 tr.17",
+    "byt_5481_2020 tr.29"
+   ]
+  },
+  {
+   "cau_hoi": "Khát nước nhiều có phải dấu hiệu tiểu đường không?",
+   "dap_an": [
+    "ada_soc_2026_s02 tr.2",
+    "byt_5481_2020 tr.11"
+   ]
+  },
+  {
+   "cau_hoi": "Có nên ăn bánh kẹo, mứt khi bị tiểu đường không?",
+   "dap_an": [
+    "byt_5481_2020 tr.31"
+   ]
+  },
+  {
+   "cau_hoi": "Nên ăn bánh mì trắng hay bánh mì đen?",
+   "dap_an": [
+    "byt_5481_2020 tr.31"
+   ]
+  },
+  {
+   "cau_hoi": "Người tiểu đường ăn xoài được không?",
+   "dap_an": [
+    "byt_5481_2020 tr.33"
+   ]
+  },
+  {
+   "cau_hoi": "Có nên nấu ăn bằng dầu cọ không?",
+   "dap_an": [
+    "byt_5481_2020 tr.32"
+   ]
+  },
+  {
+   "cau_hoi": "Bị biến chứng thận thì nên ăn bao nhiêu đạm mỗi ngày?",
+   "dap_an": [
+    "byt_5481_2020 tr.32"
+   ]
+  },
+  {
+   "cau_hoi": "Một tuần nên tập tạ mấy buổi?",
+   "dap_an": [
+    "ada_soc_2026_s05 tr.14"
+   ]
+  },
+  {
+   "cau_hoi": "Ít vận động có làm tăng nguy cơ tiểu đường không?",
+   "dap_an": [
+    "ada_soc_2026_s02 tr.11"
+   ]
+  },
+  {
+   "cau_hoi": "Đi tập thể dục thì nên đi giày thế nào?",
+   "dap_an": [
+    "byt_5481_2020 tr.29"
+   ]
+  }
+ ],
+ "cau_hinh": [
+  {
+   "embedding": "Qwen3-Embedding-0.6B",
+   "rerank": "không",
+   "top1": 10,
+   "top5": 16,
+   "t_emb": 0.7413628220558165,
+   "t_rr": 0.0,
+   "truot_top5": [
+    "Uống quế hay nha đam có giúp hạ đường huyết không?",
+    "Người thừa cân nên giảm bao nhiêu cân để phòng tiểu đường?",
+    "Nên ăn bánh mì trắng hay bánh mì đen?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-0.6B",
+   "rerank": "Qwen3-Reranker-0.6B",
+   "top1": 12,
+   "top5": 17,
+   "t_emb": 0.7413628220558165,
+   "t_rr": 1.158105862140656,
+   "truot_top5": [
+    "Uống quế hay nha đam có giúp hạ đường huyết không?",
+    "Người tiểu đường ăn xoài được không?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-0.6B",
+   "rerank": "Qwen3-Reranker-4B",
+   "top1": 14,
+   "top5": 19,
+   "t_emb": 0.7413628220558165,
+   "t_rr": 1.1827421426773073,
+   "truot_top5": [
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-0.6B",
+   "rerank": "Qwen3-Reranker-8B",
+   "top1": 13,
+   "top5": 17,
+   "t_emb": 0.7413628220558165,
+   "t_rr": 6.650922238826753,
+   "truot_top5": [
+    "Mỗi tuần nên tập thể dục bao nhiêu phút?",
+    "Khát nước nhiều có phải dấu hiệu tiểu đường không?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-4B",
+   "rerank": "không",
+   "top1": 9,
+   "top5": 18,
+   "t_emb": 0.4074067831039429,
+   "t_rr": 0.0,
+   "truot_top5": [
+    "Nên ăn bánh mì trắng hay bánh mì đen?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-4B",
+   "rerank": "Qwen3-Reranker-0.6B",
+   "top1": 12,
+   "top5": 17,
+   "t_emb": 0.4074067831039429,
+   "t_rr": 0.7656571388244628,
+   "truot_top5": [
+    "Uống quế hay nha đam có giúp hạ đường huyết không?",
+    "Người tiểu đường ăn xoài được không?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-4B",
+   "rerank": "Qwen3-Reranker-4B",
+   "top1": 14,
+   "top5": 18,
+   "t_emb": 0.4074067831039429,
+   "t_rr": 1.2384278655052183,
+   "truot_top5": [
+    "Khát nước nhiều có phải dấu hiệu tiểu đường không?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-4B",
+   "rerank": "Qwen3-Reranker-8B",
+   "top1": 14,
+   "top5": 17,
+   "t_emb": 0.4074067831039429,
+   "t_rr": 0.9531196355819703,
+   "truot_top5": [
+    "Mỗi tuần nên tập thể dục bao nhiêu phút?",
+    "Khát nước nhiều có phải dấu hiệu tiểu đường không?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-8B",
+   "rerank": "không",
+   "top1": 10,
+   "top5": 18,
+   "t_emb": 7.98516013622284,
+   "t_rr": 0.0,
+   "truot_top5": [
+    "Khát nước nhiều có phải dấu hiệu tiểu đường không?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-8B",
+   "rerank": "Qwen3-Reranker-0.6B",
+   "top1": 12,
+   "top5": 16,
+   "t_emb": 7.98516013622284,
+   "t_rr": 0.9686857700347901,
+   "truot_top5": [
+    "Uống quế hay nha đam có giúp hạ đường huyết không?",
+    "Người thừa cân nên giảm bao nhiêu cân để phòng tiểu đường?",
+    "Người tiểu đường ăn xoài được không?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-8B",
+   "rerank": "Qwen3-Reranker-4B",
+   "top1": 14,
+   "top5": 18,
+   "t_emb": 7.98516013622284,
+   "t_rr": 1.6324902892112738,
+   "truot_top5": [
+    "Khát nước nhiều có phải dấu hiệu tiểu đường không?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  },
+  {
+   "embedding": "Qwen3-Embedding-8B",
+   "rerank": "Qwen3-Reranker-8B",
+   "top1": 14,
+   "top5": 17,
+   "t_emb": 7.98516013622284,
+   "t_rr": 1.0819925904273986,
+   "truot_top5": [
+    "Mỗi tuần nên tập thể dục bao nhiêu phút?",
+    "Khát nước nhiều có phải dấu hiệu tiểu đường không?",
+    "Ít vận động có làm tăng nguy cơ tiểu đường không?"
+   ]
+  }
+ ],
+ "thoi_diem": "2026-11-13 13:57"
+}

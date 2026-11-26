@@ -1,0 +1,83 @@
+# Nguồn web bổ sung cho RAG (ngoài 2 tài liệu PDF Bộ Y tế 5481 và ADA 2026).
+# Tải bằng: python code/fetch_web_sources.py  → raw/web/<id>.txt
+sources:
+  - id: vinmec_che_do_an_type2
+    nha: Vinmec
+    ten: "Chế độ ăn cho người đái tháo đường type 2"
+    url: https://www.vinmec.com/vie/bai-viet/che-do-cho-nguoi-dai-thao-duong-type-2-vi
+  - id: vinmec_nguyen_nhan_bien_chung
+    nha: Vinmec
+    ten: "Bệnh tiểu đường type 2: Nguyên nhân, biến chứng và phòng bệnh"
+    url: https://www.vinmec.com/vie/bai-viet/benh-tieu-duong-type-2-nguyen-nhan-bien-chung-nguy-hiem-doi-tuong-de-mac-nhat-vi
+  - id: vinmec_co_che_type2
+    nha: Vinmec
+    ten: "Cơ chế đái tháo đường type 2"
+    url: https://www.vinmec.com/vie/bai-viet/co-che-dai-thao-duong-type-2-vi
+  - id: vinmec_nguoi_cao_tuoi
+    nha: Vinmec
+    ten: "Hướng dẫn chăm sóc và điều trị bệnh đái tháo đường type 2 ở người cao tuổi"
+    url: https://www.vinmec.com/vie/bai-viet/huong-dan-cham-soc-va-dieu-tri-benh-dai-thao-duong-type-2-o-nguoi-cao-tuoi-vi
+  - id: vinmec_thap_dinh_duong
+    nha: Vinmec
+    ten: "Tháp dinh dưỡng cho người tiểu đường"
+    url: https://www.vinmec.com/vie/bai-viet/thap-dinh-duong-cho-nguoi-tieu-duong-vi
+  - id: longchau_bien_chung
+    nha: Nhà thuốc FPT Long Châu
+    ten: "Bệnh tiểu đường có nguy hiểm không? Cảnh báo biến chứng thường gặp"
+    url: https://nhathuoclongchau.com.vn/bai-viet/benh-tieu-duong-co-nguy-hiem-khong-canh-bao-bien-chung-thuong-gap.html
+  - id: longchau_dinh_duong
+    nha: Nhà thuốc FPT Long Châu
+    ten: "Dinh dưỡng cho người tiểu đường: Nguyên tắc ăn uống và cách xây dựng chế độ ăn"
+    url: https://nhathuoclongchau.com.vn/bai-viet/dinh-duong-cho-nguoi-tieu-duong-nguyen-tac-an-uong-va-cach-xay-dung-che-do-an.html
+  - id: longchau_giai_doan
+    nha: Nhà thuốc FPT Long Châu
+    ten: "Giai đoạn của bệnh tiểu đường: Nhận biết sớm để điều trị kịp thời"
+    url: https://nhathuoclongchau.com.vn/bai-viet/giai-doan-cua-benh-tieu-duong-nhan-biet-som-de-dieu-tri-kip-thoi.html
+  - id: longchau_ha_duong_huyet
+    nha: Nhà thuốc FPT Long Châu
+    ten: "Người tiểu đường bị hạ đường huyết và cách điều trị"
+    url: https://nhathuoclongchau.com.vn/bai-viet/nguoi-tieu-duong-bi-ha-duong-huyet-va-cach-dieu-tri-42162.html
+  - id: longchau_nen_uong_gi
+    nha: Nhà thuốc FPT Long Châu
+    ten: "Bệnh tiểu đường nên uống gì? Loại nước tốt cho người tiểu đường"
+    url: https://nhathuoclongchau.com.vn/bai-viet/benh-tieu-duong-nen-uong-gi-nhung-kien-thuc-lien-quan-can-biet.html
+  - id: tamanh_tieu_duong_tuyp2
+    nha: Bệnh viện Đa khoa Tâm Anh
+    ten: "Tiểu đường tuýp 2: Nguyên nhân, dấu hiệu và cách chẩn đoán"
+    url: https://tamanhhospital.vn/tieu-duong-tuyp-2/
+  - id: tamanh_bien_chung
+    nha: Bệnh viện Đa khoa Tâm Anh
+    ten: "11 biến chứng tiểu đường tuýp 2 nên biết sớm, can thiệp kịp thời"
+    url: https://tamanhhospital.vn/bien-chung-tieu-duong-tuyp-2/
+  - id: tamanh_che_do_an
+    nha: Bệnh viện Đa khoa Tâm Anh
+    ten: "Chế độ ăn cho người tiểu đường type 2 giúp cải thiện bệnh tốt hơn"
+    url: https://tamanhhospital.vn/che-do-an-cho-nguoi-tieu-duong-type-2/
+  - id: tamanh_chi_so
+    nha: Bệnh viện Đa khoa Tâm Anh
+    ten: "Chỉ số tiểu đường tuýp 2 là bao nhiêu? Cách kiểm soát hiệu quả"
+    url: https://tamanhhospital.vn/chi-so-tieu-duong-tuyp-2/
+  - id: hellobacsi_chi_so_hba1c
+    nha: Hello Bacsi
+    ten: "Chẩn đoán tiểu đường tuýp 2: Xét nghiệm và các chỉ số quan trọng"
+    url: https://hellobacsi.com/tieu-duong-dai-thao-duong/chi-so-hba1c
+  - id: hellobacsi_duong_huyet_an_toan
+    nha: Hello Bacsi
+    ten: "Chỉ số đường huyết của người bị tiểu đường bao nhiêu là tốt?"
+    url: https://hellobacsi.com/tieu-duong-dai-thao-duong/tieu-duong-type-2/chi-so-duong-huyet-an-toan/
+  - id: hellobacsi_nguy_hiem
+    nha: Hello Bacsi
+    ten: "Bệnh tiểu đường có còn nguy hiểm không khi y học đã phát triển?"
+    url: https://hellobacsi.com/tieu-duong-dai-thao-duong/tieu-duong-type-2/benh-tieu-duong-co-con-nguy-hiem-khong/
+  - id: msd_dai_thao_duong
+    nha: Cẩm nang MSD
+    ten: "Đái tháo đường (DM) — Cẩm nang MSD, phiên bản dành cho chuyên gia"
+    url: https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-n%E1%BB%99i-ti%E1%BA%BFt-v%C3%A0-chuy%E1%BB%83n-h%C3%B3a/%C4%91%C3%A1i-th%C3%A1o-%C4%91%C6%B0%E1%BB%9Dng-v%C3%A0-r%E1%BB%91i-lo%E1%BA%A1n-chuy%E1%BB%83n-h%C3%B3a-carbohydrate/%C4%91%C3%A1i-th%C3%A1o-%C4%91%C6%B0%E1%BB%9Dng-dm
+  - id: msd_bien_chung
+    nha: Cẩm nang MSD
+    ten: "Biến chứng của đái tháo đường — Cẩm nang MSD, phiên bản dành cho chuyên gia"
+    url: https://www.msdmanuals.com/vi-vn/professional/r%E1%BB%91i-lo%E1%BA%A1n-n%E1%BB%99i-ti%E1%BA%BFt-v%C3%A0-chuy%E1%BB%83n-h%C3%B3a/%C4%91%C3%A1i-th%C3%A1o-%C4%91%C6%B0%E1%BB%9Dng-v%C3%A0-r%E1%BB%91i-lo%E1%BA%A1n-chuy%E1%BB%83n-h%C3%B3a-carbohydrate/bi%E1%BA%BFn-ch%E1%BB%A9ng-c%E1%BB%A7a-%C4%91%C3%A1i-th%C3%A1o-%C4%91%C6%B0%E1%BB%9Dng
+  - id: msd_ha_duong_huyet
+    nha: Cẩm nang MSD
+    ten: "Hạ đường huyết — Cẩm nang MSD, phiên bản dành cho chuyên gia"
+    url: https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-n%E1%BB%99i-ti%E1%BA%BFt-v%C3%A0-chuy%E1%BB%83n-h%C3%B3a/%C4%91%C3%A1i-th%C3%A1o-%C4%91%C6%B0%E1%BB%9Dng-v%C3%A0-r%E1%BB%91i-lo%E1%BA%A1n-chuy%E1%BB%83n-h%C3%B3a-carbohydrate/h%E1%BA%A1-%C4%91%C6%B0%E1%BB%9Dng-huy%E1%BA%BFt

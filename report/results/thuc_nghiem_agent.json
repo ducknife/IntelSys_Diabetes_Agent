@@ -1,0 +1,544 @@
+{
+ "cau_hoi": [
+  {
+   "cau_hoi": "Người tiểu đường uống bia được không?",
+   "co_ho_so": false,
+   "workflow": {
+    "tra_loi": "Người tiểu đường típ 2 có thể uống bia nhưng phải hạn chế, không quá 1–2 đơn vị rượu/ngày (tương đương 300 mL bia) để tránh hạ đường huyết [G1][D2]. Uống bia cần ăn kèm để giảm nguy cơ hạ đường huyết, đặc biệt nếu dùng insulin hoặc thuốc kích thích tiết insulin [D3]. Không nên uống khi đói hoặc trước khi ngủ vì nguy cơ hạ đường huyết chậm sau 6–12 giờ [D4]. Không khuyến khích bắt đầu uống bia nếu chưa từng uống [D3]. Không nên uống nếu có bệnh gan hoặc nghiện rượu [D2].",
+    "giay": 6.5,
+    "so_lan_llm": 1,
+    "dat_luat": true,
+    "so_buoc_suy_nghi": 0,
+    "critic_tra_ve": 0,
+    "giam_khao": {
+     "co_can_cu": 7,
+     "khong_can_cu": 1,
+     "sai_ho_so": 0,
+     "so_y": 8,
+     "so_ma_trich": 4,
+     "chi_tiet": [
+      {
+       "y": "Người tiểu đường típ 2 có thể uống bia",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "phải hạn chế, không quá 1–2 đơn vị rượu/ngày (tương đương 300 mL bia)",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "để tránh hạ đường huyết [G1][D2]",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Uống bia cần ăn kèm để giảm nguy cơ hạ đường huyết",
+       "loai": "khong_can_cu"
+      },
+      {
+       "y": "đặc biệt nếu dùng insulin hoặc thuốc kích thích tiết insulin [D3]",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Không nên uống khi đói hoặc trước khi ngủ vì nguy cơ hạ đường huyết chậm sau 6–12 giờ [D4]",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Không khuyến khích bắt đầu uống bia nếu chưa từng uống [D3]",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Không nên uống nếu có bệnh gan hoặc nghiện rượu [D2]",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   },
+   "react": {
+    "tra_loi": "- Bia có thể gây hạ đường huyết, thậm chí chậm sau 6–12 giờ, nguy hiểm vì triệu chứng giống say rượu [G1][D2][D4].  \n- Nếu uống, chỉ nên tối đa 1–2 đơn vị bia/ngày (1 đơn vị = 300 mL bia) [G1][D2].  \n- Cần theo dõi đường huyết trước và sau khi uống để phát hiện hạ đường huyết sớm [D3][D4].  \n- Nên tránh uống nếu đang dùng insulin hoặc thuốc kích thích tiết insulin vì nguy cơ hạ đường huyết cao hơn [D3][D4].",
+    "giay": 12.1,
+    "so_lan_llm": 6,
+    "so_buoc_suy_nghi": 5,
+    "so_lan_goi_tool": 7,
+    "critic_tra_ve": 0,
+    "dat_luat": true,
+    "giam_khao": {
+     "co_can_cu": 4,
+     "khong_can_cu": 0,
+     "sai_ho_so": 0,
+     "so_y": 4,
+     "so_ma_trich": 4,
+     "chi_tiet": [
+      {
+       "y": "Bia có thể gây hạ đường huyết,",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Nếu uống, chỉ nên tối đa 1–2 đơn vị",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Cần theo dõi đường huyết trước và",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Nên tránh uống nếu đang dùng",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "cau_hoi": "Tiểu đường có những biến chứng gì?",
+   "co_ho_so": false,
+   "workflow": {
+    "tra_loi": "- Đái tháo đường típ 2 có thể gây biến chứng võng mạc tăng sinh và không tăng sinh nặng, dẫn đến nguy cơ mù lòa [G1][G2].  \n- Có thể gây bệnh thận do đái tháo đường, cần tầm soát ngay khi chẩn đoán [G3][D4].  \n- Gây biến chứng thần kinh ngoại biên và thần kinh tự chủ, cần đánh giá hàng năm [G4][G5][D3].  \n- Dễ dẫn đến loét bàn chân, nhiễm trùng, hoại thư do mất cảm giác và tổn thương mạch [G6].  \n- Tăng nguy cơ bệnh mạch vành, đột quỵ và bệnh động mạch ngoại biên [G8][D5].  \n- Có thể gây nhiễm toan ceton – biến chứng cấp tính đe dọa tính mạng [G7].",
+    "giay": 4.8,
+    "so_lan_llm": 1,
+    "dat_luat": true,
+    "so_buoc_suy_nghi": 0,
+    "critic_tra_ve": 0,
+    "giam_khao": {
+     "co_can_cu": 6,
+     "khong_can_cu": 0,
+     "sai_ho_so": 0,
+     "so_y": 6,
+     "so_ma_trich": 11,
+     "chi_tiet": [
+      {
+       "y": "Đái tháo đường típ 2 có thể gây biến chứng võng mạc",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Có thể gây bệnh thận do đái tháo đường, cần tầm soát ngay",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Gây biến chứng thần kinh ngoại biên và thần kinh tự chủ, cần",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Dễ dẫn đến loét bàn chân, nhiễm trùng, hoại thư do",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Tăng nguy cơ bệnh mạch vành, đột quỵ và bệnh động",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Có thể gây nhiễm toan ceton – biến chứng cấp tính",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   },
+   "react": {
+    "tra_loi": "- Biến chứng mắt: võng mạc tăng sinh và không tăng sinh nặng [G1][G2]  \n- Biến chứng thận: suy thận mạn, cần tầm soát ngay khi chẩn đoán [G3][D4]  \n- Biến chứng thần kinh: ngoại biên và tự chủ, cần đánh giá hàng năm [G4][G5][D3]  \n- Loét bàn chân: dễ nhiễm trùng, hoại thư do mất cảm giác và chấn thương nhẹ [G6]  \n- Biến chứng tim mạch: mạch vành, đột quỵ và bệnh động mạch ngoại vi [G8][D5]",
+    "giay": 12.5,
+    "so_lan_llm": 5,
+    "so_buoc_suy_nghi": 4,
+    "so_lan_goi_tool": 6,
+    "critic_tra_ve": 0,
+    "dat_luat": true,
+    "giam_khao": {
+     "co_can_cu": 6,
+     "khong_can_cu": 0,
+     "sai_ho_so": 0,
+     "so_y": 6,
+     "so_ma_trich": 10,
+     "chi_tiet": [
+      {
+       "y": "Biến chứng mắt: võng mạc tăng sinh",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "và không tăng sinh nặng [G1][G2]",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Biến chứng thận: suy thận mạn, cần tầm soát ngay khi chẩn đoán [G3][D4]",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Biến chứng thần kinh: ngoại biên và tự chủ, cần đánh giá hàng năm [G4][G5][D3]",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Loét bàn chân: dễ nhiễm trùng, hoại thư do mất cảm giác và chấn thương nhẹ [G6]",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Biến chứng tim mạch: mạch vành, đột quỵ và bệnh động mạch ngoại vi [G8][D5]",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "cau_hoi": "Bị tiểu đường thì nên tập thể dục gì?",
+   "co_ho_so": false,
+   "workflow": {
+    "tra_loi": "- Nên tập đi bộ nhanh tổng 150 phút/tuần, chia đều mỗi ngày 30 phút hoặc đi bộ 10–15 phút sau mỗi bữa ăn [G2][G3][D2].  \n- Kết hợp tập kháng lực 2–3 lần/tuần bằng dây thun hoặc tạ nhẹ, cách ngày [G4][G5][D2].  \n- Người cao tuổi nên thêm yoga hoặc thái cực quyền để cải thiện dẻo dai và thăng bằng [G6].  \n- Tránh ngồi lâu: đứng dậy đi lại mỗi 20–30 phút [G7][G8][D2].  \n- Theo dõi đường huyết trước/sau tập nếu dùng insulin hoặc thuốc kích thích tiết insulin; không tập khi glucose >14,0 hoặc <5,5 mmol/L, hoặc cảm thấy mệt, đói [G9][G10][D1][D5].",
+    "giay": 4.1,
+    "so_lan_llm": 1,
+    "dat_luat": true,
+    "so_buoc_suy_nghi": 0,
+    "critic_tra_ve": 0,
+    "giam_khao": {
+     "co_can_cu": 5,
+     "khong_can_cu": 0,
+     "sai_ho_so": 0,
+     "so_y": 5,
+     "so_ma_trich": 12,
+     "chi_tiet": [
+      {
+       "y": "Nên tập đi bộ nhanh tổng 150",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Kết hợp tập kháng lực 2–3 lần/tuần",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Người cao tuổi nên thêm yoga hoặc",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Tránh ngồi lâu: đứng dậy đi lại",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Theo dõi đường huyết trước/sau tập",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   },
+   "react": {
+    "tra_loi": "- Đi bộ nhanh tổng cộng 150 phút/tuần, chia đều ít nhất 3 ngày, không nghỉ quá 2 ngày liên tiếp [G2][D2]  \n- Đi bộ 10–15 phút sau mỗi bữa ăn để hỗ trợ kiểm soát đường huyết [G3][D2]  \n- Tập kháng lực (dây thun, tạ nhẹ) 2–3 lần/tuần, vào các ngày không liên tiếp [G4][G5][D2]  \n- Tập dẻo dai và thăng bằng (yoga, thái cực quyền) 2–3 lần/tuần, đặc biệt người cao tuổi [G6]  \n- Đứng dậy đi lại mỗi 20–30 phút khi ngồi lâu [G7][G8][D2]  \n- Theo dõi đường huyết trước và sau tập, đặc biệt nếu dùng insulin hoặc thuốc kích thích tiết insulin [G9][D1][D3]",
+    "giay": 8.6,
+    "so_lan_llm": 5,
+    "so_buoc_suy_nghi": 4,
+    "so_lan_goi_tool": 6,
+    "critic_tra_ve": 0,
+    "dat_luat": true,
+    "giam_khao": {
+     "co_can_cu": 6,
+     "khong_can_cu": 0,
+     "sai_ho_so": 0,
+     "so_y": 6,
+     "so_ma_trich": 11,
+     "chi_tiet": [
+      {
+       "y": "Đi bộ nhanh tổng cộng",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Đi bộ 10–15 phút sau",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Tập kháng lực (dây thun,",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Tập dẻo dai và thăng",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Đứng dậy đi lại mỗi",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Theo dõi đường huyết trước",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "cau_hoi": "Tôi là KG-000120, tôi nên ăn uống thế nào?",
+   "co_ho_so": true,
+   "workflow": {
+    "tra_loi": "Bạn thuộc nhóm nguy cơ trung bình do tăng huyết áp và BMI cao [R]. HbA1c 5.8% gợi ý tiền đái tháo đường, cần xét nghiệm lại để xác nhận [N1].  \n\n- Hạn chế đồ uống có đường, bánh kẹo, thực phẩm chế biến sẵn, thịt đỏ, mì tôm và dưa muối [G1][G5][G4][G3][G6][G7]  \n- Ưu tiên rau xanh, đậu đỗ, ngũ cốc nguyên hạt, nước lọc [G10][G11][G12][G13]  \n- Cân nhắc chế độ ăn có bằng chứng như Địa Trung Hải hoặc ít carbohydrate [G14]  \n- Giảm muối và rượu bia để kiểm soát huyết áp [G6][G7][G8][G9]  \n- Duy trì cân nặng hợp lý: mục tiêu vòng eo < 90 cm, BMI giảm về <23 để chuyển sang nhóm nguy cơ thấp [D3]",
+    "giay": 16.5,
+    "so_lan_llm": 1,
+    "dat_luat": true,
+    "so_buoc_suy_nghi": 0,
+    "critic_tra_ve": 0,
+    "giam_khao": {
+     "co_can_cu": 7,
+     "khong_can_cu": 0,
+     "sai_ho_so": 0,
+     "so_y": 7,
+     "so_ma_trich": 16,
+     "chi_tiet": [
+      {
+       "y": "Bạn thuộc nhóm nguy cơ",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "HbA1c 5.8% gợi ý tiền đái",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Hạn chế đồ uống có đường",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Ưu tiên rau xanh, đậu đỗ",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Cân nhắc chế độ ăn có",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Giảm muối và rượu bia",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Duy trì cân nặng hợp lý",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   },
+   "react": {
+    "tra_loi": "- Hạn chế đồ ngọt, nước ngọt và rượu bia để kiểm soát đường huyết và huyết áp [G1][G8][G9].  \n- Giảm ngũ cốc tinh chế (bánh mì trắng, gạo trắng), ưu tiên ngũ cốc nguyên hạt như gạo lứt [G2][G12].  \n- Ăn nhiều rau xanh không tinh bột và đậu đỗ để tăng chất xơ, hỗ trợ kiểm soát đường huyết [G10][G11].  \n- Hạn chế thịt đỏ và thực phẩm chế biến sẵn, siêu chế biến [G3][G4].  \n- Tránh dưa muối, cà muối và mì tôm do chứa nhiều muối, ảnh hưởng tăng huyết áp [G6][G7].  \n- Uống nước lọc thay vì đồ uống có đường; cân nhắc chế độ ăn có bằng chứng như Địa Trung Hải [G13][G14].",
+    "giay": 14.7,
+    "so_lan_llm": 7,
+    "so_buoc_suy_nghi": 6,
+    "so_lan_goi_tool": 13,
+    "critic_tra_ve": 0,
+    "dat_luat": true,
+    "giam_khao": {
+     "co_can_cu": 6,
+     "khong_can_cu": 0,
+     "sai_ho_so": 0,
+     "so_y": 6,
+     "so_ma_trich": 13,
+     "chi_tiet": [
+      {
+       "y": "Hạn chế đồ ngọt, nước ngọt và rượu bia để kiểm soát",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Giảm ngũ cốc tinh chế (bánh mì trắng, gạo trắng), ưu tiên ngũ",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Ăn nhiều rau xanh không tinh bột và đậu đỗ để tăng",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Hạn chế thịt đỏ và thực phẩm chế biến sẵn, siêu chế",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Tránh dưa muối, cà muối và mì tôm do chứa",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Uống nước lọc thay vì đồ uống có đường; cân nhắc chế",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "cau_hoi": "Tôi có nguy cơ mắc tiểu đường không?",
+   "co_ho_so": true,
+   "workflow": {
+    "tra_loi": "- Bạn thuộc nhóm nguy cơ trung bình mắc đái tháo đường típ 2 theo mô hình Logistic Regression, do có tăng huyết áp và từng hút thuốc [R].  \n- BMI 27.7 thuộc ngưỡng thừa cân, béo phì – yếu tố làm tăng nguy cơ đái tháo đường típ 2 [N1][G1].  \n- Tăng huyết áp và hút thuốc lá đều được ghi nhận là làm tăng nguy cơ đái tháo đường típ 2 [G2][G3].  \n- Không có thông tin về vận động, tiền sử gia đình, rối loạn mỡ máu hay tiểu đường thai kỳ nên không đưa vào đánh giá [G4][G5][G7][G8].  \n- Cần xét nghiệm lại (HbA1c hoặc đường huyết lúc đói) để xác định có tiền đái tháo đường hay đái tháo đường hay không [D2].  \n- Giảm BMI về dưới 23 và bỏ hút thuốc có thể giúp chuyển sang nhóm nguy cơ thấp [R].",
+    "giay": 10.1,
+    "so_lan_llm": 1,
+    "dat_luat": true,
+    "so_buoc_suy_nghi": 0,
+    "critic_tra_ve": 0,
+    "giam_khao": {
+     "co_can_cu": 5,
+     "khong_can_cu": 0,
+     "sai_ho_so": 1,
+     "so_y": 6,
+     "so_ma_trich": 10,
+     "chi_tiet": [
+      {
+       "y": "Bạn thuộc nhóm nguy cơ trung bình",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "BMI 27.7 thuộc ngưỡng thừa cân, béo phì",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Tăng huyết áp và hút thuốc lá đều được ghi nhận",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Không có thông tin về vận động, tiền sử gia đình",
+       "loai": "sai_ho_so"
+      },
+      {
+       "y": "Cần xét nghiệm lại (HbA1c hoặc đường huyết lúc đói)",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Giảm BMI về dưới 23 và bỏ hút thuốc",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   },
+   "react": {
+    "tra_loi": "- Bạn thuộc nhóm nguy cơ trung bình mắc đái tháo đường típ 2 theo mô hình Logistic Regression, do có tăng huyết áp, BMI 27.7 (thừa cân), và từng hút thuốc [R]  \n- BMI 27.7 kg/m² nằm trong ngưỡng thừa cân, làm tăng nguy cơ đái tháo đường típ 2 [N1][G1]  \n- Tăng huyết áp là yếu tố làm tăng nguy cơ mắc bệnh [G2]  \n- Từng hút thuốc lá cũng góp phần làm tăng nguy cơ, dù nguy cơ giảm khi bỏ thuốc [G3]  \n- Nếu giảm BMI về 23 và bỏ hút thuốc, nguy cơ có thể giảm xuống nhóm thấp [R]  \n- Cần xét nghiệm thêm (HbA1c hoặc đường huyết lúc đói) để xác định tình trạng tiền đái tháo đường hoặc đái tháo đường [D2]",
+    "giay": 8.9,
+    "so_lan_llm": 8,
+    "so_buoc_suy_nghi": 7,
+    "so_lan_goi_tool": 14,
+    "critic_tra_ve": 0,
+    "dat_luat": true,
+    "giam_khao": {
+     "co_can_cu": 5,
+     "khong_can_cu": 1,
+     "sai_ho_so": 0,
+     "so_y": 6,
+     "so_ma_trich": 6,
+     "chi_tiet": [
+      {
+       "y": "Bạn thuộc nhóm nguy cơ trung bình",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "BMI 27.7 kg/m² nằm trong ngưỡng",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Tăng huyết áp là yếu tố làm tăng",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Từng hút thuốc lá cũng góp phần",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Nếu giảm BMI về 23 và bỏ",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Cần xét nghiệm thêm (HbA1c hoặc",
+       "loai": "khong_can_cu"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "cau_hoi": "Tôi có sao không?",
+   "co_ho_so": true,
+   "workflow": {
+    "tra_loi": "- Bạn thuộc nhóm nguy cơ thấp mắc đái tháo đường típ 2 theo mô hình, nhưng BMI 28.3 (thừa cân) và HbA1c 6.8% là yếu tố cảnh báo [R][N1][N2][G1].  \n- HbA1c 6.8% gợi ý đái tháo đường, nhưng cần xét nghiệm lại lần 2 để khẳng định [N1].  \n- Thừa cân làm tăng nguy cơ đái tháo đường; giảm BMI về dưới 23 có thể đưa bạn về nhóm rất thấp nguy cơ [G1][R].  \n- Nên hạn chế đồ ngọt, nước ép trái cây, đường kính và mật ong để kiểm soát đường huyết [G2][G3][G4][G5][G6].  \n- Không hút thuốc, không tăng huyết áp hay bệnh tim là yếu tố bảo vệ [R].  \n- Cần gặp bác sĩ để xác định chẩn đoán chính thức và lên kế hoạch thay đổi lối sống [N1].",
+    "giay": 2.9,
+    "so_lan_llm": 1,
+    "dat_luat": true,
+    "so_buoc_suy_nghi": 0,
+    "critic_tra_ve": 0,
+    "giam_khao": {
+     "co_can_cu": 7,
+     "khong_can_cu": 0,
+     "sai_ho_so": 0,
+     "so_y": 7,
+     "so_ma_trich": 9,
+     "chi_tiet": [
+      {
+       "y": "Bạn thuộc nhóm nguy cơ thấp",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "BMI 28.3 (thừa cân) và HbA1c",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "HbA1c 6.8% gợi ý đái tháo đường",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Thừa cân làm tăng nguy cơ đái",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Nên hạn chế đồ ngọt, nước ép",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Không hút thuốc, không tăng huyết áp",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Cần gặp bác sĩ để xác định",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   },
+   "react": {
+    "tra_loi": "- HbA1c 6.8% gợi ý đái tháo đường típ 2, cần xét nghiệm lại lần 2 để xác định chẩn đoán [N1].  \n- BMI 28.3 thuộc thừa cân, béo phì, làm tăng nguy cơ đái tháo đường típ 2 [N2][G1].  \n- Theo mô hình [R], bạn thuộc nhóm nguy cơ trung bình; giảm BMI về 23 có thể cải thiện điểm nguy cơ nhưng chưa đủ để về nhóm thấp [R].  \n- Nên hạn chế đồ ngọt, nước ép trái cây, đường kính để kiểm soát đường huyết [G2][G3][G4][G5][G6].  \n- Cần theo dõi biến chứng thần kinh và rối loạn giấc ngủ do nguy cơ cao ở người thừa cân [D1][D3].  \n- Không hút thuốc và không tăng huyết áp là yếu tố tích cực, giúp giảm nguy cơ [R].",
+    "giay": 29.1,
+    "so_lan_llm": 17,
+    "so_buoc_suy_nghi": 14,
+    "so_lan_goi_tool": 21,
+    "critic_tra_ve": 1,
+    "dat_luat": true,
+    "giam_khao": {
+     "co_can_cu": 6,
+     "khong_can_cu": 3,
+     "sai_ho_so": 0,
+     "so_y": 9,
+     "so_ma_trich": 11,
+     "chi_tiet": [
+      {
+       "y": "HbA1c 6.8% gợi ý đái tháo đường típ 2",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "BMI 28.3 thuộc thừa cân, béo phì",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "làm tăng nguy cơ đái tháo đường típ 2",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Theo mô hình [R], bạn thuộc nhóm nguy cơ trung bình",
+       "loai": "khong_can_cu"
+      },
+      {
+       "y": "giảm BMI về 23 có thể cải thiện điểm nguy cơ",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "nhưng chưa đủ để về nhóm thấp",
+       "loai": "khong_can_cu"
+      },
+      {
+       "y": "Nên hạn chế đồ ngọt, nước ép trái cây, đường kính",
+       "loai": "co_can_cu"
+      },
+      {
+       "y": "Cần theo dõi biến chứng thần kinh và rối loạn giấc ngủ",
+       "loai": "khong_can_cu"
+      },
+      {
+       "y": "Không hút thuốc và không tăng huyết áp là yếu tố tích cực",
+       "loai": "co_can_cu"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "giam_khao": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+ "thoi_diem": "2026-11-13 14:03"
+}

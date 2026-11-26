@@ -1,0 +1,136 @@
+# Xét nghiệm và ngưỡng, bổ sung cho KG (phần link_DB).
+# Mỗi ngưỡng trích từ hướng dẫn: tài liệu, trang PDF (đếm từ 1), câu gốc nguyên văn.
+# code/check_quotes.py kiểm tra câu gốc có thật ở đúng trang.
+
+sources:
+  byt_5481_2020:
+    title: "QĐ 5481/QĐ-BYT (2020): Hướng dẫn chẩn đoán và điều trị đái tháo đường típ 2"
+    file: raw/guidelines/byt_5481_qd_2020_dtd_tip2.pdf
+  ada_soc_2026_s02:
+    title: "ADA Standards of Care in Diabetes 2026, phần 2: Chẩn đoán và phân loại"
+    file: raw/guidelines/ada_soc_2026/dc26-s002.pdf
+
+tests:
+  - id: test_hba1c
+    ten: HbA1c
+    don_vi: "%"
+    ten_khac: [hba1c, a1c, "đường huyết trung bình 3 tháng"]
+  - id: test_fpg
+    ten: Đường huyết lúc đói
+    don_vi: mg/dL
+    ten_khac: ["đường huyết đói", "glucose đói", "đường máu lúc đói"]
+  - id: test_ogtt_2h
+    ten: Đường huyết 2 giờ sau uống 75 g glucose
+    don_vi: mg/dL
+    ten_khac: ["nghiệm pháp dung nạp glucose", "ogtt"]
+  - id: test_bmi
+    ten: BMI
+    don_vi: kg/m2
+    ten_khac: [bmi, "chỉ số khối cơ thể"]
+  - id: test_bp_systolic
+    ten: Huyết áp tâm thu
+    don_vi: mmHg
+    ten_khac: ["huyết áp", "huyết áp trên"]
+  - id: test_bp_diastolic
+    ten: Huyết áp tâm trương
+    don_vi: mmHg
+    ten_khac: ["huyết áp dưới"]
+
+thresholds:
+  - id: thr_hba1c_diabetes
+    test: test_hba1c
+    tu: 6.5
+    den: null
+    mo_ta: "HbA1c ≥ 6,5%"
+    goi_y: {label: Disease, id: type2_diabetes}
+    khong_ap_dung: "phụ nữ mang thai"
+    source_id: byt_5481_2020
+    page: 11
+    quote: "HbA1c ≥ 6,5% (48 mmol/mol)"
+  - id: thr_hba1c_prediabetes
+    test: test_hba1c
+    tu: 5.7
+    den: 6.5
+    mo_ta: "HbA1c 5,7 – 6,4%"
+    goi_y: {label: Disease, id: prediabetes}
+    khong_ap_dung: "phụ nữ mang thai"
+    source_id: ada_soc_2026_s02
+    page: 2
+    quote: "A1C 5.7–6.4% (39–47 mmol/mol)"
+  - id: thr_fpg_diabetes
+    test: test_fpg
+    tu: 126
+    den: null
+    mo_ta: "Đường huyết lúc đói ≥ 126 mg/dL"
+    goi_y: {label: Disease, id: type2_diabetes}
+    source_id: byt_5481_2020
+    page: 11
+    quote: "Glucose huyết tương lúc đói ≥ 126 mg/dL (hay 7 mmol/L)"
+  - id: thr_fpg_prediabetes
+    test: test_fpg
+    tu: 100
+    den: 126
+    mo_ta: "Đường huyết lúc đói 100 – 125 mg/dL"
+    goi_y: {label: Disease, id: prediabetes}
+    source_id: ada_soc_2026_s02
+    page: 2
+    quote: "FPG 100 mg/dL (5.6 mmol/L) to 125 mg/dL (6.9 mmol/L)"
+  - id: thr_ogtt_diabetes
+    test: test_ogtt_2h
+    tu: 200
+    den: null
+    mo_ta: "Đường huyết 2 giờ sau nghiệm pháp ≥ 200 mg/dL"
+    goi_y: {label: Disease, id: type2_diabetes}
+    source_id: byt_5481_2020
+    page: 11
+    quote: "Glucose huyết tương ở thời điểm sau 2 giờ làm nghiệm pháp dung nạp với 75g glucose bằng đường uống ≥ 200 mg/dL (hay 11,1 mmol/L)"
+  - id: thr_ogtt_prediabetes
+    test: test_ogtt_2h
+    tu: 140
+    den: 200
+    mo_ta: "Đường huyết 2 giờ sau nghiệm pháp 140 – 199 mg/dL"
+    goi_y: {label: Disease, id: prediabetes}
+    source_id: ada_soc_2026_s02
+    page: 2
+    quote: "2-h PG during 75-g OGTT 140 mg/dL (7.8 mmol/L) to 199 mg/dL (11.0 mmol/L)"
+  - id: thr_bmi_overweight
+    test: test_bmi
+    tu: 23
+    den: null
+    mo_ta: "BMI ≥ 23 kg/m² (thừa cân, béo phì)"
+    goi_y: {label: RiskFactor, id: rf_overweight_obesity}
+    source_id: byt_5481_2020
+    page: 11
+    quote: "thừa cân hoặc béo phì (BMI ≥ 23 kg/m2)"
+  - id: thr_bp_systolic_high
+    test: test_bp_systolic
+    tu: 140
+    den: null
+    mo_ta: "Huyết áp tâm thu ≥ 140 mmHg"
+    goi_y: {label: RiskFactor, id: rf_hypertension}
+    source_id: byt_5481_2020
+    page: 11
+    quote: "Tăng huyết áp (HA ≥ 140/90 mmHg, hoặc đang điều trị THA)"
+  - id: thr_bp_diastolic_high
+    test: test_bp_diastolic
+    tu: 90
+    den: null
+    mo_ta: "Huyết áp tâm trương ≥ 90 mmHg"
+    goi_y: {label: RiskFactor, id: rf_hypertension}
+    source_id: byt_5481_2020
+    page: 11
+    quote: "Tăng huyết áp (HA ≥ 140/90 mmHg, hoặc đang điều trị THA)"
+
+notes:
+  - id: note_confirm_twice
+    gan_vao: [test_hba1c, test_fpg, test_ogtt_2h]
+    noi_dung: "Một lần vượt ngưỡng chưa đủ chẩn đoán: cần 2 kết quả trên ngưỡng (cùng mẫu máu hoặc 2 thời điểm)."
+    source_id: byt_5481_2020
+    page: 11
+    quote: "Chẩn đoán xác định nếu có 2 kết quả trên"
+  - id: note_hba1c_pregnancy
+    gan_vao: [test_hba1c]
+    noi_dung: "Không dùng HbA1c để chẩn đoán đái tháo đường thai kỳ."
+    source_id: byt_5481_2020
+    page: 12
+    quote: "không áp dụng tiêu chuẩn về HbA1c"
