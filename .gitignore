@@ -10,8 +10,5 @@ __pycache__/
 data/patients.csv
 data/patients.db
 
-# Tài liệu gốc có bản quyền (PDF ADA / Bộ Y tế, văn bản bài web) — tải lại theo README
-data/knowledge/raw/
-
 # Cache embedding của thí nghiệm
 report/results/emb_cache/

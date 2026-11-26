@@ -51,9 +51,7 @@ project/
 
 - `.env`: tự tạo với `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, `NEO4J_DATABASE=kb-diabetes`, `DEEP_INFRA_KEY`.
 - `data/patients.csv`, `data/patients.db`: dữ liệu hồ sơ (quá lớn cho GitHub).
-- `data/knowledge/raw/`: PDF QĐ 5481/QĐ-BYT, ADA Standards of Care 2026 (s01–s17) và văn bản 20 bài web
-  (tải lại bằng `python code/fetch_web_sources.py`, danh sách ở `web_sources.yaml`). Đồ thị tri thức nạp được ngay
-  từ `kb_diabetes.cypher` mà không cần các tệp này.
+- Tài liệu gốc có trong `data/knowledge/raw/` (PDF QĐ 5481/QĐ-BYT, ADA Standards of Care 2026 s01–s17, văn bản 20 bài web).
 
 ## Cách chạy
 
