@@ -50,7 +50,7 @@ project/
 ## Không kèm trong repo
 
 - `.env`: tự tạo với `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD`, `NEO4J_DATABASE=kb-diabetes`, `DEEP_INFRA_KEY`.
-- `data/patients.csv`, `data/patients.db`: dữ liệu hồ sơ (quá lớn cho GitHub).
+- `data/patients.db`: tạo lại từ `data/patients.csv` (có trong repo) bằng `python code/load_patients_to_sqlite.py`.
 
 Tài liệu gốc của RAG có sẵn trong `data/knowledge/raw/`: PDF QĐ 5481/QĐ-BYT, ADA Standards of Care 2026 (s01–s17) và văn bản 20 bài web.
 

@@ -6,8 +6,7 @@ __pycache__/
 *.pyc
 .venv/
 
-# Dữ liệu hồ sơ lớn (tạo lại bằng code/load_patients_to_sqlite.py)
-data/patients.csv
+# CSDL SQLite tạo lại từ patients.csv bằng code/load_patients_to_sqlite.py
 data/patients.db
 
 # Cache embedding của thí nghiệm
