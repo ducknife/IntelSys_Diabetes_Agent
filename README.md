@@ -54,6 +54,12 @@ project/
 
 Tài liệu gốc của RAG có sẵn trong `data/knowledge/raw/`: PDF QĐ 5481/QĐ-BYT, ADA Standards of Care 2026 (s01–s17) và văn bản 20 bài web.
 
+## Skill kèm theo: viettel-slide-layout
+
+`.claude/skills/viettel-slide-layout/` là skill Claude Code dàn trang slide theo nhận diện Viettel Networks.
+Mở project này bằng Claude Code là dùng được ngay (`/viettel-slide-layout`). Muốn dùng ở mọi project trên máy khác,
+chép thư mục đó vào `~/.claude/skills/` (Windows: `C:\Users\<tên>\.claude\skills\`).
+
 ## Cách chạy
 
 1. Mở **Docker Desktop** (container `neo4j-kb-diabetes` tự khởi động, Neo4j Browser ở http://localhost:7474).
