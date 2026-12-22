@@ -2,7 +2,7 @@
 
 Bộ tool riêng:
   kiem_tra_ho_so          đủ trường bắt buộc chưa, tuổi trong phạm vi mô hình không
-  predict_diabetes_risk   mô hình Logistic Regression → nhóm nguy cơ + yếu tố
+  predict_diabetes_risk   mạng nơ-ron MLP → nhóm nguy cơ + yếu tố
   thu_thay_doi            chạy lại mô hình với yếu tố thay đổi được (BMI, hút thuốc) → nguy cơ đổi thế nào
 """
 import re
@@ -13,12 +13,14 @@ from tools.diabetes_risk_predictor import predict_diabetes_risk
 
 BAT_BUOC = ["gioi_tinh", "tuoi", "tang_huyet_ap", "benh_tim", "hut_thuoc"]
 DUOC_THAY_DOI = {"bmi", "hut_thuoc"}  # yếu tố người dùng tự cải thiện được
+BMI_MUC_TIEU = 23  # trên mức này mới có gì để giảm
 
-VAI_TRO = """Bạn là agent Risk của trợ lý đái tháo đường. Mô hình Logistic Regression dự đoán nhóm nguy cơ từ 6 chỉ số
+VAI_TRO = """Bạn là agent Risk của trợ lý đái tháo đường. Mạng nơ-ron MLP dự đoán nhóm nguy cơ từ 6 chỉ số
 (giới, tuổi, BMI, tăng huyết áp, bệnh tim, hút thuốc); KHÔNG dùng HbA1c hay đường huyết.
 Đánh giá kết quả trong QUAN SÁT rồi chọn hành động:
 - "thu_thay_doi": xem nguy cơ đổi thế nào nếu cải thiện yếu tố thay đổi được. Thử TẤT CẢ kịch bản cần thiết trong MỘT lần:
    tham_so {"kich_ban": [{"bmi": 23}, {"hut_thuoc": false}, {"bmi": 23, "hut_thuoc": false}]}
+   (chỉ thử yếu tố có trong CÒN THỬ ĐƯỢC)
 - "hoi_lai": hồ sơ thiếu trường bắt buộc. tham_so {"thieu": [tên trường]}
 - "ket_thuc": xong. tham_so {"nhan_xet": "<1 câu LƯU Ý cho Advisor, vd: HbA1c không phải đầu vào mô hình; tăng huyết áp không tự thay đổi được. KHÔNG nêu tên nhóm nguy cơ (nhóm do mô hình báo)>"}
 CHỈ "bmi" và "hut_thuoc" thay đổi được; tuổi, giới, tăng huyết áp, bệnh tim KHÔNG thử thay đổi.
@@ -33,6 +35,50 @@ def kiem_tra_ho_so(ho_so):
         thieu.append("bmi (hoặc cân nặng + chiều cao)")
     ngoai = None if thieu or 18 <= ho_so["tuoi"] <= 100 else "Mô hình chỉ học trên người từ 18 đến 100 tuổi"
     return thieu, ngoai
+
+
+def con_cai_thien_duoc(ho_so, bmi):
+    """Yếu tố còn chỗ để cải thiện: đang hút thuốc thì có thể bỏ, BMI trên mục tiêu thì có thể giảm."""
+    con = set()
+    if ho_so.get("hut_thuoc"):
+        con.add("hut_thuoc")
+    if bmi > BMI_MUC_TIEU:
+        con.add("bmi")
+    return con
+
+
+def kich_ban_co_nghia(yeu_cau, con, bmi):
+    """Giữ lại thay đổi thật sự là cải thiện: bỏ thuốc, hoặc BMI giảm xuống (không thấp hơn 18,5)."""
+    sach = {}
+    if "hut_thuoc" in con and yeu_cau.get("hut_thuoc") is False:
+        sach["hut_thuoc"] = False
+    moi = yeu_cau.get("bmi")
+    if "bmi" in con and isinstance(moi, (int, float)) and 18.5 <= moi < bmi:
+        sach["bmi"] = moi
+    return sach
+
+
+def doc_kich_ban(kb, nhom_hien_tai):
+    """Một kịch bản thành câu tiếng Việt, vd: "giảm BMI về 23 thì chuyển sang nhóm thấp"."""
+    viec = []
+    if "bmi" in kb["thay_doi"]:
+        viec.append(f"giảm BMI về {kb['thay_doi']['bmi']:g}".replace(".", ","))
+    if "hut_thuoc" in kb["thay_doi"]:
+        viec.append("bỏ thuốc lá")
+    dau = "chỉ " if len(viec) == 1 else ""
+    ket = f"vẫn ở nhóm {kb['nhom']}" if kb["nhom"] == nhom_hien_tai else f"chuyển sang nhóm {kb['nhom']}"
+    return f"{dau}{' và '.join(viec)} thì {ket}"
+
+
+def tom_kich_ban(nguy_co):
+    """Mọi kịch bản mô hình đã tính, nối thành một câu."""
+    return "; ".join(doc_kich_ban(kb, nguy_co["nhom"]) for kb in nguy_co.get("kich_ban", []))
+
+
+def yeu_to_tang(nguy_co):
+    """Các yếu tố đang làm TĂNG nguy cơ của người này (điều cần nói với họ)."""
+    return ", ".join(f"{y['ten']} ×{y['gap_lan']}" for y in nguy_co.get("yeu_to", [])
+                     if y["anh_huong"] == "tăng") or "không có yếu tố nổi bật"
 
 
 def thu_thay_doi(ho_so, thay_doi):
@@ -70,11 +116,12 @@ def risk_agent(ho_so, bao_buoc=None, bao=None):
         lich_su = [f"(khởi động) hồ sơ thiếu: {', '.join(thieu)}"]
     quan_sat("Risk", 0, lich_su[0], bao)
 
-    kich_ban, nhan_xet, vet, da_thu = [], "", [], set()
+    kich_ban, nhan_xet, vet, da_thu = [], "", [], []
+    con_thu = con_cai_thien_duoc(ho_so, ket_qua["bmi"]) if ket_qua else set()
+    con_ban_dau = set(con_thu)
     for vong in range(1, TOI_DA_VONG + 1):
-        du_lieu = f"HỒ SƠ: {ho_so}\nĐÃ THỬ: {sorted(da_thu) or 'chưa'}"
-        # yếu tố thay đổi được mà chưa thử → còn được thử; hết thì chỉ còn kết thúc
-        con_thu = DUOC_THAY_DOI - da_thu
+        du_lieu = f"HỒ SƠ: {ho_so}\nCÒN THỬ ĐƯỢC: {sorted(con_thu) or 'không còn'}"
+        # còn yếu tố cải thiện được mà chưa thử → được thử; hết thì chỉ còn kết thúc
         hop_le = ["hoi_lai"] if thieu else (["thu_thay_doi", "ket_thuc"] if con_thu and vong < TOI_DA_VONG
                                              else ["ket_thuc"])
         kq = suy_nghi("Risk", VAI_TRO, du_lieu, lich_su, hop_le, vong, bao, mac_dinh=hop_le[-1])
@@ -86,15 +133,16 @@ def risk_agent(ho_so, bao_buoc=None, bao=None):
             ds = ts.get("kich_ban") or ([ts["thay_doi"]] if isinstance(ts.get("thay_doi"), dict) else [])
             ket = []
             for kb_yeu_cau in [x for x in ds if isinstance(x, dict)][:3]:
-                kb_hop_le = {k: v for k, v in kb_yeu_cau.items() if k in DUOC_THAY_DOI}
-                if not kb_hop_le:
+                kb_hop_le = kich_ban_co_nghia(kb_yeu_cau, con_ban_dau, ket_qua["bmi"])
+                if not kb_hop_le or kb_hop_le in da_thu:
                     continue
-                da_thu |= set(kb_hop_le)
+                da_thu.append(kb_hop_le)
+                con_thu = con_thu - set(kb_hop_le)
                 kb = goi_tool("thu_thay_doi", kb_hop_le, lambda: thu_thay_doi(ho_so, kb_hop_le),
                               lambda r: f"nhóm {r['nhom']} (điểm {r['diem_mo_hinh']})")
                 kich_ban.append(kb)
-                ket.append(f"{kb_hop_le} → nhóm {kb['nhom']} (điểm {kb['diem_mo_hinh']})")
-            ghi = "thu_thay_doi: " + ("; ".join(ket) if ket else "không có yếu tố thay đổi được, bỏ qua")
+                ket.append(f"{doc_kich_ban(kb, ket_qua['nhom'])} (điểm {kb['diem_mo_hinh']})")
+            ghi = "thu_thay_doi: " + ("; ".join(ket) if ket else "không có kịch bản cải thiện nào hợp lệ, bỏ qua")
             lich_su.append(f"vòng {vong}: {ghi}")
             quan_sat("Risk", vong, ghi, bao)
             continue

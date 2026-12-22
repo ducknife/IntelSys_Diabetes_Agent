@@ -2,7 +2,7 @@
 
 Hệ thống trả lời câu hỏi về đái tháo đường bằng **5 agent ReAct** (mỗi agent tự lặp *đánh giá → suy nghĩ → hành động → quan sát*
 với bộ tool riêng), dựa trên **đồ thị tri thức Neo4j `kb-diabetes`** (rút từ QĐ 5481/QĐ-BYT 2020 và ADA Standards of Care 2026),
-**RAG** trên các đoạn văn của hai tài liệu đó cùng 20 bài viết y khoa tiếng Việt (Vinmec, Long Châu, Tâm Anh, Hello Bacsi, Cẩm nang MSD), và **mô hình Logistic Regression** học từ 962.258 hồ sơ.
+**RAG** trên các đoạn văn của hai tài liệu đó cùng 20 bài viết y khoa tiếng Việt (Vinmec, Long Châu, Tâm Anh, Hello Bacsi, Cẩm nang MSD), và **mạng nơ-ron MLP** (Deep Learning, PyTorch) học từ 962.258 hồ sơ.
 Mọi câu trả lời đều trích nguồn đến từng trang PDF hoặc bài web gốc.
 
 ```
@@ -13,7 +13,7 @@ AGENT     Supervisor ──► ┌ Knowledge ‖ Risk ┐ ──► Advisor ─�
 TOOL      tra_ho_so        tim_thuc_the · lay_canh   kiem_tra_ho_so      viet_tra_loi   kiem_tra_luat
 (riêng)   kiem_tra_chi_so  doi_chieu_nguong          predict_diabetes_   tu_kiem_tra    tra_cau_goc
                            tim_doan_van (RAG)        risk · thu_thay_doi
-DỮ LIỆU   SQLite           Neo4j kb-diabetes         Logistic Regression
+DỮ LIỆU   SQLite           Neo4j kb-diabetes         MLP 6-64-32-16-1
           962.258 hồ sơ    ├ đồ thị tri thức         .joblib
                            └ Chunk + vector index
 API       DeepInfra: LLM Qwen3-Next-80B (bước suy nghĩ của 5 agent + viết trả lời) · Embedding 4B · Reranker 4B
@@ -40,7 +40,7 @@ project/
 │       ├── kb_diabetes.cypher               toàn bộ KG dạng Cypher (191 nút = 153 tri thức + 38 nguồn, 200 cạnh)
 │       ├── kb_diabetes_chunks.cypher        2.776 Chunk + MENTIONS + FROM_SOURCE (không kèm vector)
 │       └── raw/guidelines/, raw/web/        PDF Bộ Y tế 5481 + ADA 2026 (s01–s17); văn bản 20 bài web
-├── models/logistic_regression.joblib
+├── models/mlp_risk.joblib
 ├── code/      script chạy một lần (dựng dữ liệu, KG, RAG, đánh giá)
 ├── tools/     công cụ cho agent gọi
 ├── agents/    mỗi agent một tệp
@@ -63,7 +63,7 @@ chép thư mục đó vào `~/.claude/skills/` (Windows: `C:\Users\<tên>\.claud
 ## Cách chạy
 
 1. Mở **Docker Desktop** (container `neo4j-kb-diabetes` tự khởi động, Neo4j Browser ở http://localhost:7474).
-2. Chạy web từ thư mục `project`:
+2. Chạy web từ thư mục gốc của project:
    ```
    python web/server.py
    ```
@@ -73,7 +73,7 @@ Dựng lại toàn bộ từ đầu (chỉ cần khi mất dữ liệu), chạy 
 
 | # | Lệnh | Kết quả |
 |---|---|---|
-| 1 | `python code/logistic_regression_ml.py` | train mô hình → `models/logistic_regression.joblib` |
+| 1 | `python code/mlp_risk_model.py` | train mô hình → `models/mlp_risk.joblib` |
 | 2 | `python code/load_patients_to_sqlite.py` | `data/patients.db` |
 | 3 | `python code/build_knowledge_graph.py` | nút + cạnh từ vi_aliases, recommendation_names, rules, complications; fulltext index |
 | 4 | `python code/add_thresholds_and_patients.py` | nút Xét nghiệm, Ngưỡng, 4 bệnh nhân mẫu (link_DB) |
@@ -91,13 +91,13 @@ Nạp KG vào một Neo4j khác: `cypher-shell -d kb-diabetes -f data/knowledge/
 
 | Tệp | Việc |
 |---|---|
-| `code/logistic_regression_ml.py` | Logistic Regression, 6 đầu vào (giới, tuổi, BMI, tăng huyết áp, bệnh tim, từng hút thuốc), `class_weight="balanced"`, chia 80/20 |
+| `code/mlp_risk_model.py` | MLP 6 → 64 → 32 → 16 → 1 (PyTorch), 6 đầu vào (giới, tuổi, BMI, tăng huyết áp, bệnh tim, từng hút thuốc), trọng số lớp cân bằng, chia 72/8/20; có so với mốc Logistic Regression |
 | `tools/patient_record_lookup.py` | `get_patient_record(ma_ho_so)`: đọc một hồ sơ từ SQLite |
 | `tools/diabetes_risk_predictor.py` | `predict_diabetes_risk(ho_so)`: nhóm nguy cơ + mức ảnh hưởng từng yếu tố |
 | `agents/risk.py` | agent Risk: kiểm tra đủ trường, tuổi ≥ 18, rồi gọi công cụ |
 
-Kết quả trên 192.449 người kiểm tra: **ROC-AUC 0,793 · recall 75% · precision 27%**. Nhóm nguy cơ theo tỷ lệ mắc thật:
-thấp (<0,4) 3,7% · trung bình (0,4–0,7) 17,5% · cao (≥0,7) 35,4%.
+Kết quả trên 192.449 người kiểm tra: **ROC-AUC 0,799 · recall 79% · precision 26%** (mốc Logistic Regression: 0,793 · 75% · 27%). Nhóm nguy cơ theo tỷ lệ mắc thật:
+thấp (<0,4) 3,3% · trung bình (0,4–0,7) 16,2% · cao (≥0,7) 35,9%.
 
 ## Nhánh ① — Đồ thị tri thức `kb-diabetes`
 

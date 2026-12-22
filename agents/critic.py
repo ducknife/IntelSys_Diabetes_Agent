@@ -9,10 +9,13 @@ import re
 import time
 
 from agents.react import TOI_DA_VONG, quan_sat, suy_nghi
+from agents.risk import tom_kich_ban, yeu_to_tang
 
 VAI_TRO = """Bạn là agent Critic của trợ lý đái tháo đường: kiểm duyệt câu trả lời trước khi gửi người bệnh.
 Đối chiếu TỪNG Ý trong câu trả lời với bằng chứng mà ý đó trích. Lỗi cần bắt: ý nói điều bằng chứng không nói,
 sai con số, chẩn đoán chắc chắn, nêu liều thuốc, sai nhóm nguy cơ so với [R], nói SAI về người hỏi so với HỒ SƠ. Diễn đạt lại tương đương thì KHÔNG phải lỗi.
+[R] có hai phần: nhóm HIỆN TẠI và các kịch bản "… thì chuyển sang / vẫn ở nhóm …". Câu trả lời nêu kịch bản khớp với [R] là ĐÚNG,
+không mâu thuẫn với nhóm hiện tại; chỉ là lỗi khi nêu nhóm khác với nhóm [R] ghi cho chính kịch bản đó.
 Hành động:
 - "tra_cau_goc": cần đọc nguyên văn một bằng chứng để chắc chắn. tham_so {"ma": "D2"}
 - "ket_thuc": kết luận. tham_so {"dat": true/false, "gop_y": ["lỗi cụ thể + cách sửa"]}"""
@@ -39,7 +42,9 @@ def kiem_tra_luat(tra_loi, goi, nguy_co=None):
 def tra_cau_goc(ma, goi, nguy_co=None):
     """Nguyên văn bằng chứng theo mã."""
     if ma == "R" and nguy_co:
-        return f"Mô hình: nhóm {nguy_co.get('nhom')}; yếu tố {nguy_co.get('yeu_to')}; kịch bản {nguy_co.get('kich_ban')}"
+        kich_ban = tom_kich_ban(nguy_co) or "không có"
+        return (f"Mô hình tính: nhóm HIỆN TẠI là {nguy_co.get('nhom')}. Kịch bản mô hình ĐÃ tính cho người này: "
+                f"{kich_ban}. Yếu tố làm tăng nguy cơ: {yeu_to_tang(nguy_co)}")
     for n in goi["nguong"]:
         if n["ma"] == ma:
             return f"{n['xet_nghiem']} = {n['gia_tri']} → ngưỡng {n['nguong']} → {n['goi_y']}. Câu gốc: \"{n['trich_dan']}\""

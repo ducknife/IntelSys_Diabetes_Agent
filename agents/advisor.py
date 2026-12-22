@@ -8,6 +8,7 @@ import re
 import time
 
 from agents.react import TOI_DA_VONG, quan_sat, suy_nghi
+from agents.risk import tom_kich_ban, yeu_to_tang
 from tools.llm_client import hoi_llm_stream
 
 LUAT = """Bạn là trợ lý tư vấn đái tháo đường, trả lời bằng tiếng Việt dễ hiểu cho người bệnh.
@@ -41,12 +42,11 @@ def viet_bang_chung(goi, nguy_co=None):
     """Đổi gói bằng chứng thành văn bản có mã để đưa vào LLM."""
     dong = []
     if nguy_co and nguy_co.get("trang_thai") == "ok":
-        yeu_to = ", ".join(f"{y['ten']} {y['anh_huong']} ×{y['gap_lan']}" for y in nguy_co["yeu_to"][:4])
-        kich_ban = "; ".join(f"nếu {kb['thay_doi']} thì nhóm {kb['nhom']}" for kb in nguy_co.get("kich_ban", []))
-        dong.append(f"[R] Mô hình Logistic Regression: nhóm nguy cơ {nguy_co['nhom']} "
+        kich_ban = tom_kich_ban(nguy_co)
+        dong.append(f"[R] Mạng nơ-ron MLP: nhóm nguy cơ HIỆN TẠI là {nguy_co['nhom']} "
                     f"(trong dữ liệu, {nguy_co['ty_le_mac_that_cua_nhom']}% người thuộc nhóm này mắc tiểu đường). "
-                    f"Yếu tố ảnh hưởng: {yeu_to}."
-                    + (f" Kịch bản cải thiện (mô hình tính): {kich_ban}." if kich_ban else "")
+                    f"Yếu tố làm tăng nguy cơ: {yeu_to_tang(nguy_co)}."
+                    + (f" Kịch bản cải thiện (mô hình đã tính): {kich_ban}. Ý đầu tiên phải nêu cả nhóm hiện tại và kịch bản này." if kich_ban else "")
                     + (f" Nhận xét của agent Risk: {nguy_co['nhan_xet']}" if nguy_co.get("nhan_xet") else ""))
     for n in goi["nguong"]:
         luu_y = " Lưu ý: " + " ".join(n["luu_y"]) if n.get("luu_y") else ""

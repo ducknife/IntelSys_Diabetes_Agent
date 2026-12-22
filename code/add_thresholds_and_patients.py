@@ -64,7 +64,7 @@ for ma in BENH_NHAN_MAU:
                         "MERGE (p)-[:HAS_RISK_FACTOR]->(r)", ma=ma, rf=yeu_to)
     nguy_co = predict_diabetes_risk(hs)
     chay_cypher("MATCH (p:Patient {ma: $ma}), (d:Disease {id: 'type2_diabetes'}) "
-                "MERGE (p)-[r:HAS_RISK_OF]->(d) SET r.nhom = $nhom, r.nguon = 'mô hình Logistic Regression'",
+                "MERGE (p)-[r:HAS_RISK_OF]->(d) SET r.nhom = $nhom, r.nguon = 'mạng nơ-ron MLP'",
                 ma=ma, nhom=nguy_co["nhom"])
 
 # 6. Kiểm tra: link_DB, chỉ số của từng bệnh nhân vượt ngưỡng nào, gợi ý gì

@@ -55,17 +55,17 @@ def h_truy_hoi():
     luu(fig, "h_truy_hoi.png")
 
 
-def h_odds():
-    d = doc("thuc_nghiem_du_lieu")["logistic"]
-    ten = {"nam": "Nam giới", "age": "Tuổi (+1 năm)", "bmi": "BMI (+1 kg/m²)", "hypertension": "Tăng huyết áp",
+def h_nguy_co():
+    d = doc("thuc_nghiem_du_lieu")["mo_hinh"]
+    ten = {"nam": "Nam giới", "age": "Tuổi (+10 năm)", "bmi": "BMI (+5 kg/m²)", "hypertension": "Tăng huyết áp",
            "heart_disease": "Bệnh tim", "tung_hut_thuoc": "Từng hút thuốc"}
-    muc = sorted(d["ty_so_odds"].items(), key=lambda kv: kv[1])
+    muc = sorted(d["anh_huong"].items(), key=lambda kv: kv[1])
     fig, (ax, ax2) = plt.subplots(1, 2, figsize=(7.4, 2.6), gridspec_kw={"width_ratios": [1.35, 1]})
     ax.barh([ten[k] for k, _ in muc], [v for _, v in muc], color=XAM[2], edgecolor="#222", lw=0.5)
     ax.axvline(1, color="#000", lw=0.8)
     for i, (_, v) in enumerate(muc):
         ax.text(v + 0.03, i, f"×{vn(v, 2)}", va="center", fontsize=8.5)
-    ax.set_xlabel("tỷ số odds e^w")
+    ax.set_xlabel("odds mắc bệnh nhân lên (lần)")
     ax.set_xlim(0, max(v for _, v in muc) * 1.25)
     nhom = d["nhom_nguy_co"]
     ax2.bar([n["nhom"] for n in nhom], [n["ty_le_mac_that"] * 100 for n in nhom], color=[XAM[1], XAM[2], XAM[4]],
@@ -78,7 +78,7 @@ def h_odds():
         for s in ("top", "right"):
             a.spines[s].set_visible(False)
     fig.tight_layout()
-    luu(fig, "h_odds_nhom.png")
+    luu(fig, "h_nguy_co.png")
 
 
 def h_doan():
@@ -159,7 +159,7 @@ def h_agent():
 
 if __name__ == "__main__":
     h_truy_hoi()
-    h_odds()
+    h_nguy_co()
     h_doan()
     h_react()
     h_agent()

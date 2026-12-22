@@ -464,7 +464,7 @@ const MO_TA = {
   "a-UI": ["Giao diện", "Người dùng · Web UI", "Nơi người dùng hỏi bằng chat hoặc điền form chỉ số. Nhận câu trả lời dạng stream, đồ thị bằng chứng và nguồn PDF để đối chiếu."],
   "a-Supervisor": ["Agent ReAct", "Supervisor (kiêm Intake)", "Vòng ReAct: đánh giá tin nhắn và hồ sơ hiện có → suy nghĩ cần gì → hành động (tra_ho_so, kiem_tra_chi_so) → quan sát → … → giao việc cho Knowledge/Risk hoặc từ chối. Có mã hồ sơ hoặc form thì tra/kiểm tra sẵn ngay từ đầu. Sau khi Risk xong, Supervisor đánh giá kết quả: thiếu thông tin thì hỏi lại người dùng."],
   "a-Knowledge": ["Agent ReAct", "Knowledge", "Quan sát đầu: 4 tool chạy song song (tìm thực thể, đối chiếu ngưỡng, đi theo cạnh, tìm đoạn văn). Mỗi vòng LLM đánh giá gói bằng chứng: đủ chưa, thiếu gì → tìm thêm đoạn văn với câu truy vấn mới / lấy thêm cạnh của khái niệm khác / kết thúc và bỏ bằng chứng lạc đề. Không tự viết Cypher: chỉ chọn tool có sẵn."],
-  "a-Risk": ["Agent ReAct", "Risk", "Quan sát đầu: kiểm tra hồ sơ và chạy mô hình Logistic Regression. Mỗi vòng LLM đánh giá kết quả → thử kịch bản cải thiện (vd BMI về 23, bỏ thuốc lá) bằng chính mô hình → kết thúc với nhận xét cho Advisor. Thiếu trường bắt buộc thì báo hỏi lại, không đoán bừa."],
+  "a-Risk": ["Agent ReAct", "Risk", "Quan sát đầu: kiểm tra hồ sơ và chạy mạng nơ-ron MLP. Mỗi vòng LLM đánh giá kết quả → thử kịch bản cải thiện (vd BMI về 23, bỏ thuốc lá) bằng chính mô hình → kết thúc với nhận xét cho Advisor. Thiếu trường bắt buộc thì báo hỏi lại, không đoán bừa."],
   "a-Advisor": ["Agent ReAct", "Advisor", "Vòng ReAct: lập dàn ý (chọn bằng chứng liên quan nhất) → viết câu trả lời (stream) chỉ từ gói bằng chứng, trích mã sau mỗi ý → tự kiểm tra → đánh giá bản nháp → kết thúc hoặc viết lại. Critic trả về thì chạy lại vòng với góp ý."],
   "a-Critic": ["Agent ReAct", "Critic", "Quan sát đầu: 3 luật cứng (mã trích có thật, có trích nguồn, vượt ngưỡng ĐTĐ thì khuyên xét nghiệm lại). Mỗi vòng LLM đối chiếu từng ý với bằng chứng được trích; ý đáng ngờ thì tra_cau_goc đọc nguyên văn → kết luận đạt / trả về Advisor. Luật thắng LLM."],
   "t-tra_ho_so": ["Tool · Supervisor", "tra_ho_so", "Tra SQLite patients.db theo mã hồ sơ (KG-xxxxxx hoặc BR-…), đổi về tên trường tiếng Việt mà các agent dùng."],
@@ -474,7 +474,7 @@ const MO_TA = {
   "t-doi_chieu_nguong": ["Tool · Knowledge", "doi_chieu_nguong", "Cypher mẫu: so chỉ số trong hồ sơ với các nút Ngưỡng (Xét nghiệm → Ngưỡng → gợi ý bệnh hoặc yếu tố nguy cơ). Đây là phần link_DB."],
   "t-tim_doan_van": ["Tool · Knowledge", "tim_doan_van (RAG)", "Embedding câu hỏi bằng Qwen3-Embedding-4B, vector index lấy 20 đoạn gần nghĩa nhất, Qwen3-Reranker-4B đọc lại từng đoạn và chấm điểm, giữ 5 đoạn tốt nhất."],
   "t-kiem_tra_ho_so": ["Tool · Risk", "kiem_tra_ho_so", "Hồ sơ đủ 6 trường mô hình cần chưa (giới, tuổi, BMI hoặc cân nặng + chiều cao, tăng huyết áp, bệnh tim, hút thuốc), tuổi có trong 18–100 không."],
-  "t-predict_diabetes_risk": ["Tool · Risk", "predict_diabetes_risk", "Đưa 6 chỉ số vào mô hình .joblib, xếp nhóm theo ngưỡng 0,4 / 0,7 và tính mỗi yếu tố nhân nguy cơ lên bao nhiêu lần so với người trung bình."],
+  "t-predict_diabetes_risk": ["Tool · Risk", "predict_diabetes_risk", "Đưa 6 chỉ số vào mô hình .joblib, xếp nhóm theo ngưỡng 0,4 / 0,7 và tính mỗi yếu tố nhân nguy cơ lên bao nhiêu lần (tuổi, BMI so với mức trung bình; yếu tố có/không so với người không có)."],
   "t-thu_thay_doi": ["Tool · Risk", "thu_thay_doi", "Chạy lại mô hình với yếu tố thay đổi được (BMI, hút thuốc) để xem nhóm nguy cơ đổi thế nào. Con số do mô hình tính, không phải LLM đoán."],
   "t-viet_tra_loi": ["Tool · Advisor", "viet_tra_loi", "LLM viết câu trả lời theo dàn ý, chỉ từ gói bằng chứng, theo 10 luật an toàn; chữ về dần (stream) lên giao diện."],
   "t-tu_kiem_tra": ["Tool · Advisor", "tu_kiem_tra", "Luật: mã trích có thật, ý nào cũng có mã, đã trích đủ bằng chứng chính trong dàn ý, độ dài vừa phải."],
@@ -483,7 +483,7 @@ const MO_TA = {
   "s-sqlite": ["Dữ liệu", "SQLite · patients.db", "962.258 hồ sơ bệnh nhân, bảng patients, index duy nhất trên ma_ho_so để tra một hồ sơ gần như tức thì."],
   "s-kg": ["Dữ liệu", "Neo4j · Đồ thị tri thức", "153 nút, 200 cạnh nạp từ rules.yaml, complications.yaml, thresholds.yaml. Mỗi cạnh mang nguồn, trang, câu gốc (đã kiểm tra 177/177 khớp PDF). Có fulltext index trên tên và tên khác."],
   "s-vec": ["Dữ liệu", "Neo4j · Chunk + vector index", "2.465 đoạn văn cắt từ PDF Bộ Y tế và ADA 2026. Mỗi đoạn là một nút Chunk có vector 2.560 chiều (HNSW, cosine) và cạnh MENTIONS tới các thực thể nó nhắc tới."],
-  "s-lr": ["Mô hình", "Logistic Regression", "Mô hình ML nhánh ②, class_weight=balanced, lưu ở models/logistic_regression.joblib. Nhóm nguy cơ được hiệu chỉnh theo tỷ lệ mắc thật: thấp 3,7% · trung bình 17,5% · cao 35,4%."],
+  "s-lr": ["Mô hình", "MLP (Deep Learning)", "Mạng nơ-ron nhánh ②: 6 đầu vào → 64 → 32 → 16 → 1, ReLU, train bằng PyTorch với trọng số lớp cân bằng, lưu ở models/mlp_risk.joblib. Tỷ lệ mắc thật của từng nhóm nguy cơ: thấp 3,3% · trung bình 16,2% · cao 35,9%."],
   "s-llm": ["API", "LLM · Qwen3-Next-80B-A3B", "Gọi qua DeepInfra. Là \"bộ não\" cho bước suy nghĩ trong vòng ReAct của cả 5 agent, và là người viết câu trả lời (tool viet_tra_loi của Advisor)."],
   "s-emb": ["API", "Qwen3-Embedding-4B", "Biến câu hỏi (kèm lời dẫn) thành vector 2.560 số để tìm đoạn văn gần nghĩa."],
   "s-rr": ["API", "Qwen3-Reranker-4B", "Đọc câu hỏi và từng đoạn ứng viên cùng lúc, chấm mức liên quan 0–1. Đo trên 20 câu: đúng top 1 tăng từ 9 lên 14."],
@@ -811,7 +811,7 @@ function xuLy(luot, ev, demBuoc) {
         src.innerHTML = `<span class="lbl">Nguồn</span>` + [...daTrich].sort().map((m) => {
           const bc = timBangChung(luot.goi, luot.nguyCo, m);
           if (!bc) return "";
-          const tl = m === "R" ? "Mô hình Logistic Regression" : (!bc.trang ? `${(bc.tai_lieu || "").split(":")[0]} · bài web` : `${bc.tai_lieu?.startsWith("QĐ") ? "Bộ Y tế 5481" : "ADA 2026 " + (bc.nguon || "").slice(-3).toUpperCase()} · tr.${bc.trang}`);
+          const tl = m === "R" ? "Mạng nơ-ron MLP" : (!bc.trang ? `${(bc.tai_lieu || "").split(":")[0]} · bài web` : `${bc.tai_lieu?.startsWith("QĐ") ? "Bộ Y tế 5481" : "ADA 2026 " + (bc.nguon || "").slice(-3).toUpperCase()} · tr.${bc.trang}`);
           return `<button class="src" type="button" data-ma="${m}"><b>${m}</b>${esc(tl)}</button>`;
         }).join("");
         src.querySelectorAll(".src").forEach((b) => (b.onclick = () => moBangChung(luot.goi, luot.nguyCo, b.dataset.ma)));

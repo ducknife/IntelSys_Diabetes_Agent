@@ -31,7 +31,7 @@ def doc(ten):
 
 
 DL, TH, AG = doc("thuc_nghiem_du_lieu"), doc("thuc_nghiem_truy_hoi"), doc("thuc_nghiem_agent")
-LR = DL["logistic"]
+MH = DL["mo_hinh"]
 WEB = yaml.safe_load((KN / "web_sources.yaml").read_text(encoding="utf-8"))["sources"]
 DOAN = [json.loads(d) for d in open(KN / "chunks.jsonl", encoding="utf-8")]
 DOAN_WEB = [d for d in DOAN if d.get("url")]
@@ -83,7 +83,7 @@ def loi_mo_dau():
         "hàng trăm trang, còn các trợ lý hội thoại thông thường trả lời trôi chảy nhưng không cho biết căn cứ.",
         "Báo cáo trình bày DiaGraph, một hệ đa agent trả lời câu hỏi về đái tháo đường. Hệ thống kết hợp ba nguồn: đồ thị "
         "tri thức Neo4j rút từ Quyết định 5481/QĐ-BYT và ADA Standards of Care 2026, truy hồi đoạn văn (RAG) trên chính các "
-        "tài liệu đó cùng các bài viết y khoa tiếng Việt, và một mô hình hồi quy logistic học từ cơ sở dữ liệu hồ sơ. Năm "
+        "tài liệu đó cùng các bài viết y khoa tiếng Việt, và một mạng nơ-ron nhiều lớp (MLP) học từ cơ sở dữ liệu hồ sơ. Năm "
         "agent, mỗi agent chạy vòng ReAct với bộ công cụ riêng, phối hợp để mọi ý trong câu trả lời đều gắn mã bằng chứng "
         "và mở được tới đúng trang tài liệu gốc.",
         "Báo cáo gồm năm chương. Chương 1 giới thiệu bài toán. Chương 2 trình bày hệ đa agent và các kỹ thuật nền. Chương 3 "
@@ -157,12 +157,15 @@ def chuong2():
             "thô; bộ xếp hạng lại đọc câu hỏi và từng đoạn cùng lúc, chấm điểm liên quan chính xác hơn [10]. Hệ thống dùng "
             "Qwen3-Embedding và Qwen3-Reranker, hai mô hình đa ngôn ngữ, nên câu hỏi tiếng Việt khớp được với tài liệu tiếng "
             "Anh [11]. GraphRAG mở rộng RAG bằng cách truy hồi thêm cạnh của đồ thị tri thức [12].")
-        + BC.muc("2.5", "Hồi quy logistic cho sàng lọc") + p(
-            "Mô hình nguy cơ là hồi quy logistic:")
-        + ct(c, "P(y = 1 | <b>x</b>) = σ(<b>w</b><sup>T</sup><b>x</b> + b),    OR<sub>j</sub> = e<sup>w<sub>j</sub></sup>")
-        + p("Mô hình được chọn vì giải thích được: tỷ số odds OR<sub>j</sub> cho biết yếu tố j làm odds mắc bệnh nhân lên bao "
-            "nhiêu lần, và agent có thể thử thay đổi một yếu tố rồi chạy lại mô hình để đưa ra kịch bản cải thiện. Dữ liệu "
-            "mất cân bằng nên mô hình huấn luyện với trọng số lớp cân bằng và được đánh giá bằng ROC-AUC, Recall, Precision."))
+        + BC.muc("2.5", "Mạng nơ-ron nhiều lớp (MLP) cho sàng lọc") + p(
+            "Mô hình nguy cơ là mạng nơ-ron truyền thẳng ba lớp ẩn, kích thước 6 → 64 → 32 → 16 → 1 [13]:")
+        + ct(c, "<b>a</b><sub>l</sub> = ReLU(<b>W</b><sub>l</sub><b>a</b><sub>l−1</sub> + <b>b</b><sub>l</sub>),   "
+                "P(y = 1 | <b>x</b>) = σ(<b>w</b><sup>T</sup><b>a</b><sub>3</sub> + b)")
+        + p("Các lớp ẩn cho phép mô hình học quan hệ phi tuyến và tương tác giữa các yếu tố, ví dụ ảnh hưởng của BMI thay đổi "
+            "theo tuổi. Dữ liệu mất cân bằng nên hàm mất mát Binary Cross-Entropy đặt trọng số lớn hơn cho lớp mắc bệnh; mô "
+            "hình được đánh giá bằng ROC-AUC, Recall, Precision. MLP không có hệ số đọc trực tiếp được, nên mức ảnh hưởng của "
+            "một yếu tố được tính bằng cách đưa yếu tố đó về mức tham chiếu, giữ nguyên các yếu tố còn lại rồi so odds trước và "
+            "sau. Agent cũng dùng cách thay đổi một yếu tố và chạy lại mô hình để đưa ra kịch bản cải thiện."))
 
 
 def chuong3():
@@ -222,17 +225,18 @@ def chuong3():
 
 def chuong4():
     c = 4
-    m = LR["ma_tran"]
-    ten_od = {"hypertension": "Tăng huyết áp", "heart_disease": "Bệnh tim", "tung_hut_thuoc": "Từng hút thuốc",
-              "bmi": "BMI (mỗi 1 kg/m²)", "nam": "Giới nam", "age": "Tuổi (mỗi 1 năm)"}
-    b_od, sbo = BC.bang(c, "Tỷ số odds của sáu yếu tố.", ["Yếu tố", "Tỷ số odds"],
-                        [[ten_od[k], vn(v, 3)] for k, v in sorted(LR["ty_so_odds"].items(), key=lambda kv: -kv[1])],
-                        ["trai", "phai"])
-    b_nh, sbn = BC.bang(c, f"Ba nhóm nguy cơ trên {vn(LR['so_test'])} người kiểm tra.",
+    m = MH["ma_tran"]
+    ten_mh = {"Logistic Regression (mốc)": "Hồi quy logistic (mốc so sánh)", "MLP": "MLP 6-64-32-16-1"}
+    b_ss, sbs = BC.bang(c, f"MLP so với mốc hồi quy logistic trên {vn(MH['so_test'])} người kiểm tra.",
+                        ["Mô hình", "ROC-AUC", "Recall", "Precision", "F1"],
+                        [[ten_mh[k], vn(v["auc"], 3), pt(v["recall"]), pt(v["precision"]), pt(v["f1"])]
+                         for k, v in MH["so_sanh"].items()], ["trai", "phai", "phai", "phai", "phai"])
+    b_nh, sbn = BC.bang(c, f"Ba nhóm nguy cơ trên {vn(MH['so_test'])} người kiểm tra.",
                         ["Nhóm", "Xác suất mô hình", "Số người", "Tỷ lệ mắc thật"],
                         [[g["nhom"], f"{vn(g['tu'], 1)} – {vn(g['den'], 1)}", vn(g["so_nguoi"]), pt(g["ty_le_mac_that"])]
-                         for g in LR["nhom_nguy_co"]], ["trai", "giua", "phai", "phai"])
-    h_od, sho = BC.hinh(c, "Tỷ số odds của từng yếu tố và tỷ lệ mắc thật theo nhóm nguy cơ.", "h_odds_nhom.png", "92%")
+                         for g in MH["nhom_nguy_co"]], ["trai", "giua", "phai", "phai"])
+    h_od, sho = BC.hinh(c, "Ảnh hưởng của từng yếu tố (trung vị trên 20.000 người kiểm tra, các yếu tố khác giữ nguyên) và tỷ lệ "
+                           "mắc thật theo nhóm nguy cơ.", "h_nguy_co.png", "92%")
     ten_nut = {"Food": "Thực phẩm", "Recommendation": "Khuyến nghị", "Exercise": "Vận động", "Complication": "Biến chứng",
                "RiskFactor": "Yếu tố nguy cơ", "Threshold": "Ngưỡng", "Disease": "Bệnh", "Symptom": "Triệu chứng",
                "Test": "Xét nghiệm", "Patient": "Bệnh nhân mẫu", "Drug": "Thuốc", "Source": "Nguồn tài liệu",
@@ -274,17 +278,22 @@ def chuong4():
         ["trai", "trai", "trai"])
     return BC.chuong(c, "Các thành phần của hệ thống",
         BC.muc("4.1", "Mô hình dự đoán nguy cơ") + p(
-            f"Cơ sở dữ liệu SQLite chứa {vn(LR['tong_dong'])} hồ sơ, tỷ lệ mắc {pt(LR['ty_le_mac'])}. Mô hình hồi quy logistic "
-            "dùng sáu đầu vào: giới, tuổi, BMI, tăng huyết áp, bệnh tim, từng hút thuốc; chia 80/20 "
-            f"({vn(LR['so_train'])} huấn luyện, {vn(LR['so_test'])} kiểm tra), trọng số lớp cân bằng. Trên tập kiểm tra, "
-            f"mô hình đạt ROC-AUC {vn(LR['roc_auc'], 3)}, Recall {pt(LR['recall'])}, Precision {pt(LR['precision'])}, F1 "
-            f"{pt(LR['f1'])}: phát hiện {vn(m[1][1])} trong {vn(m[1][0] + m[1][1])} ca mắc, đổi lại {vn(m[0][1])} báo động "
-            "giả. Đây là đặc tính phù hợp với sàng lọc, không phù hợp với chẩn đoán.",
+            f"Cơ sở dữ liệu SQLite chứa {vn(MH['tong_dong'])} hồ sơ, tỷ lệ mắc {pt(MH['ty_le_mac'])}. Mạng MLP "
+            "dùng sáu đầu vào: giới, tuổi, BMI, tăng huyết áp, bệnh tim, từng hút thuốc; ba lớp ẩn 64, 32, 16 nơ-ron với hàm "
+            f"kích hoạt ReLU, tổng {vn(MH['so_tham_so'])} tham số. Dữ liệu chia thành {vn(MH['so_train'])} người huấn luyện, "
+            f"{vn(MH['so_val'])} người validation và {vn(MH['so_test'])} người kiểm tra. Mạng được huấn luyện bằng PyTorch với "
+            f"Adam (tốc độ học 0,002, giảm dần), lô 4.096, {len(MH['nhat_ky'])} vòng; giữ trọng số của vòng có ROC-AUC trên "
+            f"validation cao nhất. Trên tập kiểm tra, mô hình đạt ROC-AUC {vn(MH['roc_auc'], 3)}, Recall {pt(MH['recall'])}, "
+            f"Precision {pt(MH['precision'])}, F1 {pt(MH['f1'])}: phát hiện {vn(m[1][1])} trong {vn(m[1][0] + m[1][1])} ca "
+            f"mắc, đổi lại {vn(m[0][1])} báo động giả. Đây là đặc tính phù hợp với sàng lọc, không phù hợp với chẩn đoán.",
+            f"Bảng {sbs} so MLP với mốc hồi quy logistic: MLP bỏ sót ít ca mắc hơn, đổi lại Precision thấp hơn một chút. Chênh "
+            "lệch không lớn vì chỉ có sáu đầu vào và không có xét nghiệm máu, nên giới hạn nằm ở thông tin đầu vào.",
             f"Xác suất được chia thành ba nhóm. Bảng {sbn} cho thấy tỷ lệ mắc thật tăng rõ theo nhóm, nên nhóm có ý nghĩa thực "
-            f"tế. Bảng {sbo} cho thấy tăng huyết áp và bệnh tim là hai yếu tố mạnh nhất. Công cụ "
-            "<code>predict_diabetes_risk</code> trả về nhóm, tỷ lệ mắc thật của nhóm và mức ảnh hưởng của từng yếu tố người "
-            "đó có; <code>thu_thay_doi</code> chạy lại mô hình với BMI hoặc hút thuốc đã thay đổi để tạo kịch bản cải thiện.")
-        + b_nh + b_od + h_od
+            f"tế. Hình {sho} cho thấy ảnh hưởng của từng yếu tố. Công cụ <code>predict_diabetes_risk</code> trả về nhóm, tỷ lệ "
+            "mắc thật của nhóm và mức ảnh hưởng của từng yếu tố người đó có; <code>thu_thay_doi</code> chạy lại mô hình với BMI "
+            "hoặc hút thuốc đã thay đổi để tạo kịch bản cải thiện. Mã chỉ cho thử yếu tố còn cải thiện được: người không hút "
+            "thuốc thì không có kịch bản bỏ thuốc, BMI đã đạt mục tiêu thì không có kịch bản giảm BMI.")
+        + b_ss + b_nh + h_od
         + BC.muc("4.2", "Đồ thị tri thức kb-diabetes")
         + BC.tieu_muc("4.2.1", "Lược đồ và quy mô") + p(
             f"Đồ thị gồm {SO_TRI_THUC} nút tri thức thuộc {len([k for k in NUT if k not in ('Chunk', 'Source')])} loại và "
@@ -413,7 +422,7 @@ def chuong5():
             "dựng dữ liệu chạy một lần), <code>tools/</code> (công cụ), <code>agents/</code> (mỗi agent một tệp) và "
             "<code>web/</code> (FastAPI và giao diện).")
         + BC.muc("5.2", "Quy trình dựng và chạy") + BC.bang(c, "Các bước dựng lại toàn bộ hệ thống.", ["#", "Chương trình", "Kết quả"], [
-            ["1", "<code>logistic_regression_ml.py</code>", "mô hình <code>.joblib</code>"],
+            ["1", "<code>mlp_risk_model.py</code>", "mô hình <code>.joblib</code>"],
             ["2", "<code>load_patients_to_sqlite.py</code>", "cơ sở dữ liệu hồ sơ SQLite"],
             ["3", "<code>build_knowledge_graph.py</code>", "nút và cạnh tri thức, chỉ mục toàn văn"],
             ["4", "<code>add_thresholds_and_patients.py</code>", "Xét nghiệm, Ngưỡng, bệnh nhân mẫu"],
@@ -454,7 +463,7 @@ def chuong5():
             "Các hình dưới đây chụp từ giao diện đang chạy, với câu hỏi \"Tôi là KG-000120, tôi nên ăn uống thế nào?\" và "
             "\"Người tiểu đường có nên ăn trái cây không?\".") + demo
         + BC.muc("5.6", "Hạn chế") + ds(
-            f"Mô hình nguy cơ chỉ dùng để sàng lọc (Precision {pt(LR['precision'])}); dữ liệu chủ yếu là người Mỹ; không dùng "
+            f"Mô hình nguy cơ chỉ dùng để sàng lọc (Precision {pt(MH['precision'])}); dữ liệu chủ yếu là người Mỹ; không dùng "
             "HbA1c làm đầu vào, nên nhóm nguy cơ có thể thấp dù HbA1c đã vượt ngưỡng (khi đó ngưỡng [N] vẫn cảnh báo).",
             f"Đồ thị tri thức còn nhỏ ({SO_TRI_THUC} nút); phần đồ thị không có được bù bằng đoạn văn RAG.",
             "Bộ đánh giá nhỏ (20 câu truy hồi, 6 câu agent); kết quả dao động giữa các lần chạy do API.",
@@ -465,8 +474,8 @@ def ket_luan():
     return BC.muc_rieng("Kết luận và hướng phát triển", p(
         "Báo cáo đã trình bày DiaGraph, hệ năm agent ReAct trả lời câu hỏi về đái tháo đường có trích nguồn. Hệ thống gồm "
         f"đồ thị tri thức Neo4j {SO_TRI_THUC} nút, {SO_CANH_TRI_THUC} cạnh với câu gốc được kiểm chứng; GraphRAG trên "
-        f"{vn(NUT.get('Chunk', 0))} đoạn văn từ hai bộ hướng dẫn và {len(WEB)} bài viết tiếng Việt; mô hình sàng lọc ROC-AUC "
-        f"{vn(LR['roc_auc'], 3)} trên {vn(LR['so_test'])} người; và giao diện cho thấy từng bước suy nghĩ của agent cùng trang "
+        f"{vn(NUT.get('Chunk', 0))} đoạn văn từ hai bộ hướng dẫn và {len(WEB)} bài viết tiếng Việt; mạng MLP sàng lọc ROC-AUC "
+        f"{vn(MH['roc_auc'], 3)} trên {vn(MH['so_test'])} người; và giao diện cho thấy từng bước suy nghĩ của agent cùng trang "
         "tài liệu nguồn. Thí nghiệm cho thấy xếp hạng lại là thành phần quan trọng nhất của truy hồi, và hệ ReAct không cho câu "
         "trả lời có căn cứ hơn luồng cố định trên bộ thử nhỏ, trong khi chậm hơn.",
         "Hướng phát triển: mở rộng đồ thị tri thức bằng trích xuất bán tự động có duyệt; đưa HbA1c và glucose vào mô hình "
@@ -491,7 +500,7 @@ TAI_LIEU = [
     "Y. Zhang et al., “Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models,” "
     "arXiv:2506.05176, 2025.",
     "D. Edge et al., “From Local to Global: A Graph RAG Approach to Query-Focused Summarization,” arXiv:2404.16130, 2024.",
-    "D. W. Hosmer, S. Lemeshow, and R. X. Sturdivant, <i>Applied Logistic Regression</i>, 3rd ed. Wiley, 2013.",
+    "I. Goodfellow, Y. Bengio, and A. Courville, <i>Deep Learning</i>. MIT Press, 2016.",
     "Vinmec, Nhà thuốc Long Châu, Bệnh viện Đa khoa Tâm Anh, Hello Bacsi, Cẩm nang MSD: 20 bài viết về đái tháo đường "
     "(danh sách và đường dẫn trong <code>data/knowledge/web_sources.yaml</code>), truy cập 11/2026.",
 ]

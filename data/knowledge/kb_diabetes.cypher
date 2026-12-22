@@ -246,10 +246,10 @@ MATCH (a:Patient {ma: "KG-000120"}), (b:RiskFactor {id: "rf_hypertension"}) MERG
 MATCH (a:Patient {ma: "KG-000695"}), (b:RiskFactor {id: "rf_smoking"}) MERGE (a)-[r:HAS_RISK_FACTOR ]->(b);
 MATCH (a:Patient {ma: "BR-01-2015000017"}), (b:RiskFactor {id: "rf_smoking"}) MERGE (a)-[r:HAS_RISK_FACTOR ]->(b);
 MATCH (a:Patient {ma: "BR-01-2015000017"}), (b:RiskFactor {id: "rf_hypertension"}) MERGE (a)-[r:HAS_RISK_FACTOR ]->(b);
-MATCH (a:Patient {ma: "KG-000016"}), (b:Disease {id: "type2_diabetes"}) MERGE (a)-[r:HAS_RISK_OF ]->(b) SET r += {`nguon`: "mô hình Logistic Regression", `nhom`: "cao"};
-MATCH (a:Patient {ma: "KG-000120"}), (b:Disease {id: "type2_diabetes"}) MERGE (a)-[r:HAS_RISK_OF ]->(b) SET r += {`nguon`: "mô hình Logistic Regression", `nhom`: "trung bình"};
-MATCH (a:Patient {ma: "KG-000695"}), (b:Disease {id: "type2_diabetes"}) MERGE (a)-[r:HAS_RISK_OF ]->(b) SET r += {`nguon`: "mô hình Logistic Regression", `nhom`: "thấp"};
-MATCH (a:Patient {ma: "BR-01-2015000017"}), (b:Disease {id: "type2_diabetes"}) MERGE (a)-[r:HAS_RISK_OF ]->(b) SET r += {`nguon`: "mô hình Logistic Regression", `nhom`: "cao"};
+MATCH (a:Patient {ma: "KG-000016"}), (b:Disease {id: "type2_diabetes"}) MERGE (a)-[r:HAS_RISK_OF ]->(b) SET r += {`nguon`: "mạng nơ-ron MLP", `nhom`: "cao"};
+MATCH (a:Patient {ma: "KG-000120"}), (b:Disease {id: "type2_diabetes"}) MERGE (a)-[r:HAS_RISK_OF ]->(b) SET r += {`nguon`: "mạng nơ-ron MLP", `nhom`: "trung bình"};
+MATCH (a:Patient {ma: "KG-000695"}), (b:Disease {id: "type2_diabetes"}) MERGE (a)-[r:HAS_RISK_OF ]->(b) SET r += {`nguon`: "mạng nơ-ron MLP", `nhom`: "thấp"};
+MATCH (a:Patient {ma: "BR-01-2015000017"}), (b:Disease {id: "type2_diabetes"}) MERGE (a)-[r:HAS_RISK_OF ]->(b) SET r += {`nguon`: "mạng nơ-ron MLP", `nhom`: "cao"};
 MATCH (a:Test {id: "test_hba1c"}), (b:Threshold {id: "thr_hba1c_diabetes"}) MERGE (a)-[r:HAS_THRESHOLD ]->(b);
 MATCH (a:Test {id: "test_hba1c"}), (b:Threshold {id: "thr_hba1c_prediabetes"}) MERGE (a)-[r:HAS_THRESHOLD ]->(b);
 MATCH (a:Test {id: "test_fpg"}), (b:Threshold {id: "thr_fpg_prediabetes"}) MERGE (a)-[r:HAS_THRESHOLD ]->(b);

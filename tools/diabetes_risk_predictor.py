@@ -1,18 +1,24 @@
-"""Công cụ nhánh ②: dự đoán nhóm nguy cơ tiểu đường từ 6 chỉ số."""
+"""Công cụ nhánh ②: dự đoán nhóm nguy cơ tiểu đường từ 6 chỉ số bằng mạng nơ-ron MLP."""
 from pathlib import Path
 
 import joblib
 import numpy as np
-import pandas as pd
 
-GOI = joblib.load(Path(__file__).resolve().parents[1] / "models" / "logistic_regression.joblib")
-MO_HINH, COT, TRUNG_BINH = GOI["model"], GOI["cot"], GOI["trung_binh"]
-
-# Ngưỡng xếp nhóm và tỷ lệ mắc THẬT của mỗi nhóm, đo trên 192.449 người kiểm tra
-NHOM = [(0.7, "cao", 35.4), (0.4, "trung bình", 17.5), (0.0, "thấp", 3.7)]
+GOI = joblib.load(Path(__file__).resolve().parents[1] / "models" / "mlp_risk.joblib")
+LOP, COT, TRUNG_BINH, DO_LECH = GOI["lop"], GOI["cot"], GOI["trung_binh"], GOI["do_lech"]
+NHOM = GOI["nhom"]  # (ngưỡng điểm, tên nhóm, % mắc thật của nhóm đo trên tập kiểm tra)
 
 TEN = {"nam": "Nam giới", "age": "Tuổi", "bmi": "BMI", "hypertension": "Tăng huyết áp",
        "heart_disease": "Bệnh tim", "tung_hut_thuoc": "Từng hút thuốc"}
+
+
+def cham_diem(x):
+    """Lan truyền xuôi qua mạng 6 → 64 → 32 → 16 → 1. Trả về logit (trước sigmoid)."""
+    a = (np.array([x[c] for c in COT], dtype=float) - TRUNG_BINH) / DO_LECH
+    for w, b in LOP[:-1]:
+        a = np.maximum(0, w @ a + b)  # nhân trọng số, cộng bias, ReLU
+    w, b = LOP[-1]
+    return float((w @ a + b)[0])
 
 
 def predict_diabetes_risk(ho_so):
@@ -26,17 +32,20 @@ def predict_diabetes_risk(ho_so):
          "tung_hut_thuoc": int(ho_so["hut_thuoc"])}
 
     # 3. Hỏi mô hình rồi xếp nhóm
-    diem = float(MO_HINH.predict_proba(pd.DataFrame([x])[COT])[0, 1])
+    logit = cham_diem(x)
+    diem = float(1 / (1 + np.exp(-logit)))
     _, nhom, ty_le_that = next(n for n in NHOM if diem >= n[0])
 
-    # 4. So với người trung bình trong dữ liệu, mỗi chỉ số nhân nguy cơ lên bao nhiêu lần
+    # 4. Giải thích: đưa từng chỉ số về mức tham chiếu, xem odds mắc bệnh đổi bao nhiêu lần.
+    #    Tham chiếu: tuổi và BMI là mức trung bình; yếu tố có/không là "không có"
     yeu_to = []
-    for cot, he_so in zip(COT, MO_HINH.coef_[0]):
-        gap = float(np.exp(he_so * (x[cot] - TRUNG_BINH[cot])))
+    for i, cot in enumerate(COT):
+        chuan = TRUNG_BINH[i] if cot in ("age", "bmi") else 0
+        gap = float(np.exp(logit - cham_diem({**x, cot: chuan})))
         if abs(gap - 1) >= 0.05:
             yeu_to.append({"ten": TEN[cot], "gia_tri": round(x[cot], 1),
                            "anh_huong": "tăng" if gap > 1 else "giảm", "gap_lan": round(gap, 2)})
-    yeu_to.sort(key=lambda y: -abs(np.log(y["gap_lan"])))
+    yeu_to.sort(key=lambda y: -abs(np.log(max(y["gap_lan"], 0.01))))
 
     return {"nhom": nhom, "ty_le_mac_that_cua_nhom": ty_le_that,
             "diem_mo_hinh": round(diem, 3), "bmi": round(bmi, 1), "yeu_to": yeu_to}

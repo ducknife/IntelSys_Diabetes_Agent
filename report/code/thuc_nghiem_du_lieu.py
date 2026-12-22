@@ -23,35 +23,55 @@ KET_QUA = GOC / "results" / "thuc_nghiem_du_lieu.json"
 TRI_THUC = PROJECT / "data" / "knowledge"
 
 
-def danh_gia_logistic():
+def logit_mlp(goi, x):
+    """Lan truyền xuôi cho cả bảng, giống tools/diabetes_risk_predictor.py."""
+    a = (np.asarray(x, dtype=float) - goi["trung_binh"]) / goi["do_lech"]
+    for w, b in goi["lop"][:-1]:
+        a = np.maximum(0, a @ w.T + b)
+    w, b = goi["lop"][-1]
+    return (a @ w.T + b)[:, 0]
+
+
+def danh_gia_mo_hinh():
     df = pd.read_csv(PROJECT / "data" / "patients.csv")
     tong_dong = len(df)
     df = df[df["gender"].isin(["Male", "Female"])].copy()
     df["nam"] = (df["gender"] == "Male").astype(int)
     df["tung_hut_thuoc"] = df["smoking_history"].isin(["current", "former", "not current", "ever"]).astype(int)
     df["bmi"] = df["bmi"].fillna(df["bmi"].median())
-    goi = joblib.load(PROJECT / "models" / "logistic_regression.joblib")
-    mo_hinh, cot = goi["model"], goi["cot"]
-    x_train, x_test, y_train, y_test = train_test_split(df[cot], df["diabetes"], test_size=0.2,
-                                                        random_state=42, stratify=df["diabetes"])
+    goi = joblib.load(PROJECT / "models" / "mlp_risk.joblib")
+    cot = goi["cot"]
+    x_hoc, x_test, y_hoc, y_test = train_test_split(df[cot], df["diabetes"], test_size=0.2,
+                                                    random_state=42, stratify=df["diabetes"])
     bat_dau = time.time()
-    diem = mo_hinh.predict_proba(x_test)[:, 1]
+    diem = 1 / (1 + np.exp(-logit_mlp(goi, x_test)))
+    giay = round(time.time() - bat_dau, 2)
     du_doan = (diem >= 0.5).astype(int)
     nhom = []
     for ten, thap, cao in [("thấp", 0.0, 0.4), ("trung bình", 0.4, 0.7), ("cao", 0.7, 1.01)]:
         chon = (diem >= thap) & (diem < cao)
         nhom.append({"nhom": ten, "tu": thap, "den": min(cao, 1.0), "so_nguoi": int(chon.sum()),
                      "ty_le_mac_that": float(y_test[chon].mean()) if chon.sum() else None})
-    ma_tran = confusion_matrix(y_test, du_doan)
+    # Ảnh hưởng từng yếu tố: đổi một yếu tố, giữ nguyên phần còn lại, odds nhân lên bao nhiêu (trung vị 20.000 người)
+    mau, anh_huong = x_test.sample(20000, random_state=42), {}
+    for c in cot:
+        a, b = mau.copy(), mau.copy()
+        if c in ("age", "bmi"):
+            b[c] = b[c] + (10 if c == "age" else 5)
+        else:
+            a[c], b[c] = 0, 1
+        anh_huong[c] = float(np.exp(np.median(logit_mlp(goi, b) - logit_mlp(goi, a))))
+    so_val = round(len(x_hoc) * 0.1 + 0.4999)
     return {
-        "tong_dong": tong_dong, "so_train": len(x_train), "so_test": len(x_test),
+        "tong_dong": tong_dong, "so_train": len(x_hoc) - so_val, "so_val": so_val, "so_test": len(x_test),
         "ty_le_mac": float(df["diabetes"].mean()),
         "nguon": df["nguon"].value_counts().to_dict() if "nguon" in df else {},
         "accuracy": float(accuracy_score(y_test, du_doan)), "precision": float(precision_score(y_test, du_doan)),
         "recall": float(recall_score(y_test, du_doan)), "f1": float(f1_score(y_test, du_doan)),
-        "roc_auc": float(roc_auc_score(y_test, diem)), "ma_tran": ma_tran.tolist(),
-        "ty_so_odds": {c: float(np.exp(h)) for c, h in zip(cot, mo_hinh.coef_[0])},
-        "nhom_nguy_co": nhom, "giay_du_doan": round(time.time() - bat_dau, 2),
+        "roc_auc": float(roc_auc_score(y_test, diem)), "ma_tran": confusion_matrix(y_test, du_doan).tolist(),
+        "anh_huong": anh_huong, "so_sanh": goi["ket_qua"], "nhat_ky": goi["nhat_ky"],
+        "so_tham_so": int(sum(w.size + b.size for w, b in goi["lop"])),
+        "nhom_nguy_co": nhom, "giay_du_doan": giay,
     }
 
 
@@ -102,9 +122,9 @@ def thong_ke_do_thi():
 
 
 if __name__ == "__main__":
-    ket_qua = {"logistic": danh_gia_logistic(), "doan_van": thong_ke_doan_van(),
+    ket_qua = {"mo_hinh": danh_gia_mo_hinh(), "doan_van": thong_ke_doan_van(),
                "cau_goc": kiem_chung_cau_goc(), "do_thi": thong_ke_do_thi(),
                "thoi_diem": time.strftime("%Y-%m-%d %H:%M")}
     KET_QUA.write_text(json.dumps(ket_qua, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({k: v for k, v in ket_qua["logistic"].items() if k != "nguon"}, ensure_ascii=False)[:600])
+    print(json.dumps({k: v for k, v in ket_qua["mo_hinh"].items() if k != "nguon"}, ensure_ascii=False)[:600])
     print(ket_qua["cau_goc"])
